@@ -866,31 +866,8 @@ async function loadHallOfFame(){
   const {data:stored,error}=await db.from('pg_a_rank_hall_of_fame').select('id,player_id,username,avatar_url,achieved_at,room_id,vote_count').order('achieved_at',{ascending:false});
   if(error)console.warn('Hall of Fame table could not be read; checking saved results instead:',error.message);
   let records=stored||[];
-  // Recovery path: detect Rank A directly from saved pyramid snapshots if an older
-  // result was saved before its Hall of Fame row was written.
-  try{
-   const {data:history,error:historyError}=await db.from('pg_room_result_history').select('room_id,room_name,result_data,created_at').order('created_at',{ascending:false}).limit(200);
-   if(!historyError){
-    const recovered=[];
-    (history||[]).forEach(h=>{
-     const players=Array.isArray(h.result_data?.players)?h.result_data.players:[];
-     players.forEach(player=>{
-      const rankValue=String(player.rank??player.tier??player.rank_name??player.level??'').trim().toUpperCase().replace(/\s+RANK$/,'');
-      if(rankValue!=='A')return;
-      const playerId=player.user_id||player.player_id||player.id;
-      if(!playerId||!player.username)return;
-      recovered.push({room_id:h.room_id,player_id:playerId,username:player.username,avatar_url:player.avatar_url||null,achieved_at:h.created_at,vote_count:Number(player.vote_count)||0});
-     });
-    });
-    const known=new Set(records.map(r=>String(r.room_id)+'|'+String(r.player_id)));
-    const missing=recovered.filter(r=>{const key=String(r.room_id)+'|'+String(r.player_id);if(known.has(key))return false;known.add(key);return true;});
-    if(missing.length&&profile?.is_host){
-     const {error:saveError}=await db.from('pg_a_rank_hall_of_fame').upsert(missing,{onConflict:'room_id,player_id'});
-     if(!saveError){missing.forEach(r=>records.push(r));}
-     else missing.forEach(r=>records.push(r));
-    }else if(missing.length){missing.forEach(r=>records.push(r));}
-   }
-  }catch(recoveryError){console.warn('Could not recover A-Rank entries from result history:',recoveryError.message);}
+  // Do not rebuild deleted Hall of Fame entries from result history.
+  // Saved match results remain intact; only Hall of Fame rows are displayed here.
   records.sort((a,b)=>new Date(b.achieved_at||0)-new Date(a.achieved_at||0));
   box.innerHTML='';$('hallOfFameCount').textContent=records.length.toLocaleString();
   if(!records.length){box.innerHTML='<p class="muted">No achievements have been recorded yet. Play, reach Rank A, and make history.</p>';}
@@ -899,7 +876,18 @@ async function loadHallOfFame(){
  }catch(e){box.innerHTML='';msg('hallOfFameMsg',e.message);$('hostHallTools').classList.add('hidden');}
 }
 async function deleteHallEntry(id,name){if(!profile?.is_host)return;if(!confirm('Delete the A-Rank achievement for '+(name||'this player')+'?'))return;const {error}=await db.from('pg_a_rank_hall_of_fame').delete().eq('id',id);if(error){toast(error.message);return;}toast('A-Rank record deleted.');await loadHallOfFame();}
-async function clearHallOfFame(){if(!profile?.is_host)return;if(!confirm('Permanently clear every A-Rank Hall of Fame record? This will not delete player accounts.'))return;const {error}=await db.from('pg_a_rank_hall_of_fame').delete().not('id','is',null);if(error){toast(error.message);return;}toast('Hall of Fame cleared.');await loadHallOfFame();}
+async function clearHallOfFame(){
+ if(!profile?.is_host)return;
+ if(!confirm('Permanently clear every A-Rank Hall of Fame record? Saved match results and player accounts will remain unchanged.'))return;
+ msg('hallOfFameMsg','Clearing Hall of Fame records...');
+ try{
+  const {error}=await db.rpc('pg_host_clear_hall_of_fame');
+  if(error)throw error;
+  const box=$('hallOfFame');if(box)box.innerHTML='<p class=\"muted\">No achievements have been recorded yet. Play, reach Rank A, and make history.</p>';
+  $('hallOfFameCount').textContent='0';
+  msg('hallOfFameMsg','Hall of Fame records cleared. Saved match results were not deleted.');
+ }catch(e){msg('hallOfFameMsg','Could not clear records: '+(e?.message||String(e))+'. Run the Hall of Fame clear SQL below, then try again.');}
+}
 async function syncServerClock(){try{const {data,error}=await db.rpc('pg_server_time');if(error)throw error;const serverMs=new Date(data).getTime();if(Number.isFinite(serverMs))serverClockOffsetMs=serverMs-Date.now();}catch(e){console.warn('Server clock sync unavailable; using device clock.',e.message)}}
 let chatUnreadCount=0;
 document.addEventListener('click',e=>{if(!e.target.closest('.chat-more-wrap'))document.querySelectorAll('.chat-more-menu').forEach(menu=>menu.classList.add('hidden'));});
