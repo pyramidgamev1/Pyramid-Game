@@ -70,7 +70,7 @@ button{border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:poin
 .chat-head{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);background:#1c2231}.chat-head>div{min-width:0}.chat-head p{margin:0;font-size:12px}
 .chat-feed{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:20px;background:#101522}
 .chat-line{display:flex;align-items:flex-end;gap:9px;max-width:92%;width:fit-content}.chat-line.mine{align-self:flex-end;flex-direction:row-reverse}.chat-line .avatar{width:34px;height:34px;min-width:34px;max-width:34px;flex:0 0 34px}
-.chat-bubble{min-width:0;max-width:100%;background:#252d3e;border:1px solid #39445b;border-radius:14px 14px 14px 4px;padding:10px 13px;overflow-wrap:anywhere}.chat-line.mine .chat-bubble{background:#30394a;border-color:#4b566c;border-radius:14px 14px 4px 14px}.chat-bubble b{display:block;font-size:11px;color:#c3cad8;margin-bottom:4px}.chat-bubble p{margin:0;color:var(--text);white-space:pre-wrap;line-height:1.45}.chat-time{font-size:10px;color:var(--muted);margin-top:5px}.chat-seen{font-size:10px;color:#aebbd0;margin-top:5px;text-align:right}.chat-seen strong{color:#d8e4f5;font-weight:600}.chat-compose{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;width:100%;box-sizing:border-box;border-top:1px solid var(--line);padding:14px 16px;background:#1c2231}.chat-compose textarea{display:block;grid-column:1;grid-row:1;width:100%;min-width:0;max-width:100%;height:64px;min-height:64px;max-height:140px;box-sizing:border-box;writing-mode:horizontal-tb;direction:ltr;text-align:left;white-space:pre-wrap;resize:vertical;background:#101522;color:var(--text);border:1px solid #46516a;border-radius:12px;padding:12px;font:inherit;line-height:1.4}.chat-compose textarea:focus{outline:2px solid #68758e;outline-offset:1px}.chat-compose button{grid-column:2;grid-row:1;align-self:stretch;white-space:nowrap;min-width:84px;background:#344056;color:#fff;border:1px solid #53617a;padding:12px 16px}.chat-modal #chatStatus{flex:0 0 auto;margin:0;padding:0 16px 6px;min-height:0}.chat-disabled-note{font-size:12px;color:var(--muted);margin:0;padding:6px 16px 8px}.chat-close-row{flex:0 0 auto;display:flex;justify-content:center;padding:10px 16px 14px;border-top:1px solid var(--line);background:#171b29}.chat-close-row button{min-width:160px;background:#2a3246;color:var(--text);border:1px solid #414c67;padding:10px 20px}
+.chat-bubble{min-width:0;max-width:100%;background:#252d3e;border:1px solid #39445b;border-radius:14px 14px 14px 4px;padding:10px 13px;overflow-wrap:anywhere}.chat-line.mine .chat-bubble{background:#30394a;border-color:#4b566c;border-radius:14px 14px 4px 14px}.chat-bubble b{display:block;font-size:11px;color:#c3cad8;margin-bottom:4px}.chat-bubble p{margin:0;color:var(--text);white-space:pre-wrap;line-height:1.45}.chat-time{font-size:10px;color:var(--muted);margin-top:5px}.chat-seen{font-size:10px;color:#aebbd0;margin-top:5px;text-align:right}.chat-seen strong{color:#d8e4f5;font-weight:600}.chat-unsend{display:inline-flex;align-items:center;margin-top:6px;padding:4px 8px;border:1px solid #9b5962;border-radius:7px;background:#3b2029;color:#ffd9de;font-size:10px;font-weight:800;letter-spacing:.04em;cursor:pointer}.chat-unsend:hover{background:#592a35}.chat-compose{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;width:100%;box-sizing:border-box;border-top:1px solid var(--line);padding:14px 16px;background:#1c2231}.chat-compose textarea{display:block;grid-column:1;grid-row:1;width:100%;min-width:0;max-width:100%;height:64px;min-height:64px;max-height:140px;box-sizing:border-box;writing-mode:horizontal-tb;direction:ltr;text-align:left;white-space:pre-wrap;resize:vertical;background:#101522;color:var(--text);border:1px solid #46516a;border-radius:12px;padding:12px;font:inherit;line-height:1.4}.chat-compose textarea:focus{outline:2px solid #68758e;outline-offset:1px}.chat-compose button{grid-column:2;grid-row:1;align-self:stretch;white-space:nowrap;min-width:84px;background:#344056;color:#fff;border:1px solid #53617a;padding:12px 16px}.chat-modal #chatStatus{flex:0 0 auto;margin:0;padding:0 16px 6px;min-height:0}.chat-disabled-note{font-size:12px;color:var(--muted);margin:0;padding:6px 16px 8px}.chat-close-row{flex:0 0 auto;display:flex;justify-content:center;padding:10px 16px 14px;border-top:1px solid var(--line);background:#171b29}.chat-close-row button{min-width:160px;background:#2a3246;color:var(--text);border:1px solid #414c67;padding:10px 20px}
 @media(max-width:600px){.modal-backdrop:has(.chat-modal){padding:6px}.chat-modal{width:100%;height:calc(100dvh - 12px);min-height:360px;border-radius:12px}.chat-head{padding:13px}.chat-feed{padding:14px 10px}.chat-line{max-width:94%}.chat-compose{grid-template-columns:minmax(0,1fr) auto;padding:10px;gap:7px}.chat-compose textarea{width:100%;height:60px;min-height:60px}.chat-compose button{min-width:66px;padding:11px 12px}}
 
 
@@ -416,6 +416,20 @@ button{border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:poin
   }
   #privateConversationFeed .chat-bubble p { font-size: 13px !important; }
 }
+
+
+/* Clean message menu: small three-dot control on the right side of own messages. */
+.chat-bubble{position:relative}
+.chat-line.mine .chat-bubble{padding-right:43px}
+.chat-message-tools{position:absolute;top:4px;right:5px;display:flex;align-items:center;margin:0;gap:0;z-index:4}
+.chat-more-wrap{position:relative;display:inline-flex}
+.chat-more-btn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;min-width:24px;padding:0;border:0;border-radius:6px;background:#20283a !important;color:#e2e8f0 !important;font-size:18px;line-height:1;box-shadow:none}
+.chat-more-btn:hover,.chat-more-btn:focus-visible{background:#354056 !important;color:#fff !important}
+.chat-more-menu{position:absolute;z-index:30;right:0;top:27px;bottom:auto;min-width:116px;padding:5px;background:#20283a;border:1px solid #53617a;border-radius:9px;box-shadow:0 10px 28px #0009}
+.chat-more-menu button{display:block;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:6px;background:transparent !important;color:#e6ebf4 !important;font-size:12px;box-shadow:none}
+.chat-more-menu button:hover{background:#354056 !important;color:#fff !important}
+.chat-line .chat-bubble p{line-height:1.4}
+.chat-line .chat-bubble b{font-weight:600;font-size:10px;letter-spacing:.01em}
 
 </style>
 </head>
@@ -770,7 +784,7 @@ async function renderPyramid(){
  });
  if(!members.length)root.textContent='No active players.';
  if(topRecords.length&&profile?.is_host){
-  const records=topRecords.map(x=>({room_id:roomId,player_id:x.id,username:x.username,avatar_url:x.avatar_url,vote_count:historyPlayers.find(p=>p.user_id===x.id)?.vote_count||0}));
+  const records=topRecords.map(x=>({room_id:roomId,player_id:x.id,username:x.username,avatar_url:x.avatar_url,achieved_at:new Date().toISOString(),vote_count:historyPlayers.find(p=>p.user_id===x.id)?.vote_count||0}));
   const saved=await db.from('pg_a_rank_hall_of_fame').upsert(records,{onConflict:'room_id,player_id'});
   if(saved.error)msg('hallOfFameMsg','Pyramid displayed, but A-Rank achievements could not be saved. Run the Hall of Fame SQL migration.');else await loadHallOfFame();
  }
@@ -819,9 +833,39 @@ async function animatePyramidReveal(){
 
 async function loadHallOfFame(){
  const box=$('hallOfFame');if(!box)return;box.innerHTML='<p class="muted">Loading the Hall of Fame...</p>';
- try{const {data,error}=await db.from('pg_a_rank_hall_of_fame').select('id,player_id,username,avatar_url,achieved_at,room_id,vote_count').order('achieved_at',{ascending:false});if(error)throw error;const records=data||[];box.innerHTML='';$('hallOfFameCount').textContent=records.length.toLocaleString();
+ try{
+  const {data:stored,error}=await db.from('pg_a_rank_hall_of_fame').select('id,player_id,username,avatar_url,achieved_at,room_id,vote_count').order('achieved_at',{ascending:false});
+  if(error)console.warn('Hall of Fame table could not be read; checking saved results instead:',error.message);
+  let records=stored||[];
+  // Recovery path: detect Rank A directly from saved pyramid snapshots if an older
+  // result was saved before its Hall of Fame row was written.
+  try{
+   const {data:history,error:historyError}=await db.from('pg_room_result_history').select('room_id,room_name,result_data,created_at').order('created_at',{ascending:false}).limit(200);
+   if(!historyError){
+    const recovered=[];
+    (history||[]).forEach(h=>{
+     const players=Array.isArray(h.result_data?.players)?h.result_data.players:[];
+     players.forEach(player=>{
+      const rankValue=String(player.rank??player.tier??player.rank_name??player.level??'').trim().toUpperCase().replace(/\s+RANK$/,'');
+      if(rankValue!=='A')return;
+      const playerId=player.user_id||player.player_id||player.id;
+      if(!playerId||!player.username)return;
+      recovered.push({room_id:h.room_id,player_id:playerId,username:player.username,avatar_url:player.avatar_url||null,achieved_at:h.created_at,vote_count:Number(player.vote_count)||0});
+     });
+    });
+    const known=new Set(records.map(r=>String(r.room_id)+'|'+String(r.player_id)));
+    const missing=recovered.filter(r=>{const key=String(r.room_id)+'|'+String(r.player_id);if(known.has(key))return false;known.add(key);return true;});
+    if(missing.length&&profile?.is_host){
+     const {error:saveError}=await db.from('pg_a_rank_hall_of_fame').upsert(missing,{onConflict:'room_id,player_id'});
+     if(!saveError){missing.forEach(r=>records.push(r));}
+     else missing.forEach(r=>records.push(r));
+    }else if(missing.length){missing.forEach(r=>records.push(r));}
+   }
+  }catch(recoveryError){console.warn('Could not recover A-Rank entries from result history:',recoveryError.message);}
+  records.sort((a,b)=>new Date(b.achieved_at||0)-new Date(a.achieved_at||0));
+  box.innerHTML='';$('hallOfFameCount').textContent=records.length.toLocaleString();
   if(!records.length){box.innerHTML='<p class="muted">No achievements have been recorded yet. Play, reach Rank A, and make history.</p>';}
-  records.forEach((r,i)=>{const row=document.createElement('div');row.className='hof-row';row.dataset.rank='#'+(i+1);const img=document.createElement('img');img.className='avatar';img.src=avatar(r.avatar_url);img.alt=(r.username||'Player')+' avatar';const info=document.createElement('div');info.className='grow';const name=document.createElement('b');name.textContent=r.username||'Player';const votes=document.createElement('small');votes.textContent=(Number(r.vote_count)||0)+' vote'+(Number(r.vote_count)===1?'':'s');const date=document.createElement('small');date.textContent='A-RANK ACHIEVEMENT · '+new Date(r.achieved_at).toLocaleString();info.append(name,votes,date);row.append(img,info);if(profile?.is_host){const del=document.createElement('button');del.className='danger';del.type='button';del.textContent='DELETE';del.onclick=()=>deleteHallEntry(r.id,r.username);row.append(del);}box.append(row);});
+  records.forEach((r,i)=>{const row=document.createElement('div');row.className='hof-row';row.dataset.rank='#'+(i+1);const img=document.createElement('img');img.className='avatar';img.src=avatar(r.avatar_url);img.alt=(r.username||'Player')+' avatar';const info=document.createElement('div');info.className='grow';const name=document.createElement('b');name.textContent=r.username||'Player';const votes=document.createElement('small');votes.textContent=(Number(r.vote_count)||0)+' vote'+(Number(r.vote_count)===1?'':'s');const date=document.createElement('small');date.textContent='A-RANK ACHIEVEMENT · '+(r.achieved_at?new Date(r.achieved_at).toLocaleString():'Saved result');info.append(name,votes,date);row.append(img,info);if(profile?.is_host&&r.id){const del=document.createElement('button');del.className='danger';del.type='button';del.textContent='DELETE';del.onclick=()=>deleteHallEntry(r.id,r.username);row.append(del);}box.append(row);});
   $('hostHallTools').classList.toggle('hidden',!profile?.is_host);msg('hallOfFameMsg','');
  }catch(e){box.innerHTML='';msg('hallOfFameMsg',e.message);$('hostHallTools').classList.add('hidden');}
 }
@@ -829,9 +873,22 @@ async function deleteHallEntry(id,name){if(!profile?.is_host)return;if(!confirm(
 async function clearHallOfFame(){if(!profile?.is_host)return;if(!confirm('Permanently clear every A-Rank Hall of Fame record? This will not delete player accounts.'))return;const {error}=await db.from('pg_a_rank_hall_of_fame').delete().not('id','is',null);if(error){toast(error.message);return;}toast('Hall of Fame cleared.');await loadHallOfFame();}
 async function syncServerClock(){try{const {data,error}=await db.rpc('pg_server_time');if(error)throw error;const serverMs=new Date(data).getTime();if(Number.isFinite(serverMs))serverClockOffsetMs=serverMs-Date.now();}catch(e){console.warn('Server clock sync unavailable; using device clock.',e.message)}}
 let chatUnreadCount=0;
+document.addEventListener('click',e=>{if(!e.target.closest('.chat-more-wrap'))document.querySelectorAll('.chat-more-menu').forEach(menu=>menu.classList.add('hidden'));});
+function buildMessageActions(messageId,messageType,isMine){
+ const tools=document.createElement('div');tools.className='chat-message-tools';
+ if(!isMine)return tools;
+ const wrap=document.createElement('div');wrap.className='chat-more-wrap';
+ const more=document.createElement('button');more.type='button';more.className='chat-more-btn';more.textContent='⋯';more.title='More message options';more.setAttribute('aria-label','More message options');
+ const menu=document.createElement('div');menu.className='chat-more-menu hidden';
+ const unsend=document.createElement('button');unsend.type='button';unsend.textContent='Unsend';
+ unsend.onclick=async()=>{menu.classList.add('hidden');if(messageType==='room')await unsendRoomMessage(messageId);else await unsendPrivateMessage(messageId);};
+ menu.append(unsend);more.onclick=()=>menu.classList.toggle('hidden');wrap.append(more,menu);tools.append(wrap);
+ return tools;
+}
 function setChatUnreadCount(count){chatUnreadCount=Math.max(0,Number(count)||0);const badge=$('chatUnreadBadge');if(!badge)return;badge.textContent=chatUnreadCount>99?'99+':String(chatUnreadCount);badge.classList.toggle('hidden',chatUnreadCount===0);$('openRoomChat').setAttribute('aria-label',chatUnreadCount?`Open room group chat, ${chatUnreadCount} unread message${chatUnreadCount===1?'':'s'}`:'Open room group chat');}
 function clearChatUnread(){setChatUnreadCount(0);}
-async function subscribe(){if(channel)await db.removeChannel(channel);try{await refreshPrivateUnreadCounts();}catch(e){console.warn('Private-message unread count:',e.message);}if(expiryTimer)clearInterval(expiryTimer);if(countdownTimer)clearInterval(countdownTimer);await syncServerClock();countdownTimer=setInterval(()=>{updateVotingClock();updateSharedStartCountdown();},250);updateVotingClock();updateSharedStartCountdown();channel=db.channel('pg-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'pg_rooms',filter:'id=eq.'+roomId},async()=>{await refreshRoom();await syncServerClock();}).on('postgres_changes',{event:'*',schema:'public',table:'pg_room_members',filter:'room_id=eq.'+roomId},refreshRoom).on('postgres_changes',{event:'*',schema:'public',table:'pg_votes',filter:'room_id=eq.'+roomId},refreshRoom).on('postgres_changes',{event:'INSERT',schema:'public',table:'pg_room_messages',filter:'room_id=eq.'+roomId},async(payload)=>{const isMine=payload?.new?.sender_id===user?.id;const chatOpen=!$('roomChatModal').classList.contains('hidden');if(!isMine&&!chatOpen){setChatUnreadCount(chatUnreadCount+1);playUiSound('message');}if(chatOpen)await loadRoomChat();}).on('postgres_changes',{event:'INSERT',schema:'public',table:'pg_room_message_reads',filter:'room_id=eq.'+roomId},async()=>{if(!$('roomChatModal').classList.contains('hidden'))await loadRoomChat();}).on('postgres_changes',{event:'*',schema:'public',table:'pg_private_messages',filter:'room_id=eq.'+roomId},async(payload)=>{const row=payload?.new||payload?.old||{};if(row.sender_id===user?.id||row.recipient_id===user?.id){await refreshPrivateUnreadCounts();if(activePrivateUserId&&(row.sender_id===activePrivateUserId||row.recipient_id===activePrivateUserId))await loadPrivateConversation();if(!$('privateMessagesModal').classList.contains('hidden')&&!activePrivateUserId)await loadPrivateConversationList();if(row.recipient_id===user?.id&&!activePrivateUserId)playUiSound('message');}}).subscribe()}
+async function subscribe(){if(channel)await db.removeChannel(channel);try{await refreshPrivateUnreadCounts();}catch(e){console.warn('Private-message unread count:',e.message);}if(expiryTimer)clearInterval(expiryTimer);if(countdownTimer)clearInterval(countdownTimer);await syncServerClock();countdownTimer=setInterval(()=>{updateVotingClock();updateSharedStartCountdown();},250);updateVotingClock();updateSharedStartCountdown();channel=db.channel('pg-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'pg_rooms',filter:'id=eq.'+roomId},async()=>{await refreshRoom();await syncServerClock();}).on('postgres_changes',{event:'*',schema:'public',table:'pg_room_members',filter:'room_id=eq.'+roomId},refreshRoom).on('postgres_changes',{event:'*',schema:'public',table:'pg_votes',filter:'room_id=eq.'+roomId},refreshRoom).on('postgres_changes',{event:'*',schema:'public',table:'pg_room_messages',filter:'room_id=eq.'+roomId},async(payload)=>{const row=payload?.new||payload?.old||{};const isMine=row.sender_id===user?.id;const chatOpen=!$('roomChatModal').classList.contains('hidden');if(payload.eventType==='INSERT'&&!isMine&&!chatOpen){setChatUnreadCount(chatUnreadCount+1);playUiSound('message');}if(chatOpen)await loadRoomChat();}).on('postgres_changes',{event:'INSERT',schema:'public',table:'pg_room_message_reads',filter:'room_id=eq.'+roomId},async()=>{if(!$('roomChatModal').classList.contains('hidden'))await loadRoomChat();}).on('postgres_changes',{event:'*',schema:'public',table:'pg_private_messages',filter:'room_id=eq.'+roomId},async(payload)=>{const row=payload?.new||payload?.old||{};if(row.sender_id===user?.id||row.recipient_id===user?.id){await refreshPrivateUnreadCounts();if(activePrivateUserId&&(row.sender_id===activePrivateUserId||row.recipient_id===activePrivateUserId))await loadPrivateConversation();if(!$('privateMessagesModal').classList.contains('hidden')&&!activePrivateUserId)await loadPrivateConversationList();if(row.recipient_id===user?.id&&!activePrivateUserId)playUiSound('message');}}).subscribe()}
+
 async function loadRoomChat(){
  if(!roomId||room?.voting_open)return;
  const feed=$('chatFeed');msg('chatStatus','');
@@ -839,33 +896,20 @@ async function loadRoomChat(){
   const {data:messages,error}=await db.from('pg_room_messages').select('id,message,created_at,sender_id').eq('room_id',roomId).order('created_at',{ascending:true}).limit(150);
   if(error)throw error;
   const received=(messages||[]).filter(row=>row.sender_id!==user?.id);
-  if(received.length){
-   const reads=received.map(row=>({room_id:roomId,message_id:row.id,user_id:user.id}));
-   const {error:readError}=await db.from('pg_room_message_reads').upsert(reads,{onConflict:'message_id,user_id',ignoreDuplicates:true});
-   if(readError)console.warn('Could not save chat seen status:',readError.message);
-  }
-  const messageIds=(messages||[]).map(row=>row.id);
-  let readRows=[];
+  if(received.length){const reads=received.map(row=>({room_id:roomId,message_id:row.id,user_id:user.id}));const {error:readError}=await db.from('pg_room_message_reads').upsert(reads,{onConflict:'message_id,user_id',ignoreDuplicates:true});if(readError)console.warn('Could not save chat seen status:',readError.message);}
+  const messageIds=(messages||[]).map(row=>row.id);let readRows=[];
   if(messageIds.length){const {data,error:readFetchError}=await db.from('pg_room_message_reads').select('message_id,user_id,seen_at').eq('room_id',roomId).in('message_id',messageIds);if(readFetchError)console.warn('Chat seen status lookup:',readFetchError.message);else readRows=data||[];}
-  const ids=[...new Set([...(messages||[]).map(row=>row.sender_id),...readRows.map(row=>row.user_id)].filter(Boolean))];
-  let profileMap={};
+  const ids=[...new Set([...(messages||[]).map(row=>row.sender_id),...readRows.map(row=>row.user_id)].filter(Boolean))];let profileMap={};
   if(ids.length){const {data:profiles,error:profileError}=await db.from('pg_profiles').select('id,username,avatar_url').in('id',ids);if(profileError)console.warn('Chat profile lookup:',profileError.message);(profiles||[]).forEach(profile=>{profileMap[profile.id]=profile;});}
-  const readsByMessage={};readRows.forEach(r=>(readsByMessage[r.message_id]??=[]).push(r));
-  feed.innerHTML='';
+  const readsByMessage={};readRows.forEach(r=>(readsByMessage[r.message_id]??=[]).push(r));feed.innerHTML='';
   if(!messages?.length){feed.innerHTML='<p class="muted">No messages yet. Start the conversation.</p>';return;}
-  messages.forEach(row=>{
-   const p=profileMap[row.sender_id]||{},name=p.username||'Player',line=document.createElement('div');line.className='chat-line'+(row.sender_id===user?.id?' mine':'');
-   const img=document.createElement('img');img.className='avatar';img.src=avatar(p.avatar_url);img.alt=name+' avatar';
-   const bubble=document.createElement('div');bubble.className='chat-bubble';
-   const sender=document.createElement('b');sender.textContent=name;
-   const body=document.createElement('p');body.textContent=row.message;
-   bubble.append(sender,body);
-   if(row.sender_id===user?.id){const seen=(readsByMessage[row.id]||[]).filter(r=>r.user_id!==user.id);if(seen.length){const names=[...new Set(seen.map(r=>profileMap[r.user_id]?.username||'Player'))];const receipt=document.createElement('div');receipt.className='chat-seen';receipt.textContent='Seen by '+names.join(', ');bubble.append(receipt);}else{const receipt=document.createElement('div');receipt.className='chat-seen';receipt.textContent='Sent';bubble.append(receipt);}}
-   line.append(img,bubble);feed.append(line);
-  });
-  feed.scrollTop=feed.scrollHeight;
+  messages.forEach(row=>{const p=profileMap[row.sender_id]||{},name=p.username||'Player',mine=row.sender_id===user?.id,line=document.createElement('div');line.className='chat-line'+(mine?' mine':'');const img=document.createElement('img');img.className='avatar';img.src=avatar(p.avatar_url);img.alt=name+' avatar';const bubble=document.createElement('div');bubble.className='chat-bubble';const sender=document.createElement('b');sender.textContent=name;const body=document.createElement('p');body.textContent=row.message;bubble.append(sender,body);
+   if(mine){const seen=(readsByMessage[row.id]||[]).filter(r=>r.user_id!==user.id);const receipt=document.createElement('div');receipt.className='chat-seen';receipt.textContent=seen.length?'Seen by '+[...new Set(seen.map(r=>profileMap[r.user_id]?.username||'Player'))].join(', '):'Sent';bubble.append(receipt);}
+   bubble.append(buildMessageActions(row.id,'room',mine));line.append(img,bubble);feed.append(line);
+  });feed.scrollTop=feed.scrollHeight;
  }catch(error){feed.innerHTML='';msg('chatStatus','Could not load chat: '+(error.message||'Unknown error')+'. Run the group chat and message-seen SQL migrations.');}
 }
+async function unsendRoomMessage(messageId){if(!messageId||!user)return;try{const {error}=await db.from('pg_room_messages').delete().eq('id',messageId).eq('sender_id',user.id);if(error)throw error;await loadRoomChat();}catch(e){msg('chatStatus','Could not unsend message: '+e.message+'. Check the chat delete policy SQL.');}}
 async function openRoomChat(){
  if(!roomId||room?.voting_open){toast('Group chat is disabled while voting is active.');return;}
  $('chatRoomLabel').textContent=room?.name||'Room messages';msg('chatStatus','');$('roomChatModal').classList.remove('hidden');clearChatUnread();await loadRoomChat();$('chatInput').focus();playUiSound('open');
@@ -908,7 +952,8 @@ async function openPrivateConversation(otherId){
   toast('Could not open private chat. Check the message table and room access policies.');
  }
 }
-async function loadPrivateConversation(){if(!activePrivateUserId||!roomId)return;const feed=$('privateConversationFeed');try{const {data:messages,error}=await db.from('pg_private_messages').select('id,sender_id,recipient_id,message,created_at,read_at').eq('room_id',roomId).or('and(sender_id.eq.'+user.id+',recipient_id.eq.'+activePrivateUserId+'),and(sender_id.eq.'+activePrivateUserId+',recipient_id.eq.'+user.id+')').order('created_at',{ascending:true}).limit(200);if(error)throw error;const unread=(messages||[]).filter(m=>m.recipient_id===user.id&&!m.read_at).map(m=>m.id);if(unread.length){const {error:readError}=await db.from('pg_private_messages').update({read_at:new Date().toISOString()}).in('id',unread).eq('recipient_id',user.id);if(readError)throw readError;}feed.innerHTML='';if(!messages?.length){feed.innerHTML='<p class="private-empty">No messages yet. Say hello!</p>';}else{(messages||[]).forEach(row=>{const mine=row.sender_id===user.id;const line=document.createElement('div');line.className='chat-line'+(mine?' mine':'');const member=members.find(m=>m.user_id===row.sender_id);const senderProfile=member?.pg_profiles||{};const img=document.createElement('img');img.className='avatar';img.src=avatar(senderProfile.avatar_url);img.alt=(senderProfile.username||(mine?'You':privateMemberName(activePrivateUserId)))+' avatar';const bubble=document.createElement('div');bubble.className='chat-bubble';const sender=document.createElement('b');sender.textContent=mine?'You':(senderProfile.username||privateMemberName(activePrivateUserId));const body=document.createElement('p');body.textContent=row.message;bubble.append(sender,body);line.append(img,bubble);feed.append(line);});}feed.scrollTop=feed.scrollHeight;await refreshPrivateUnreadCounts();}catch(e){feed.innerHTML='';$('privateStatus').textContent='Could not load private messages. '+e.message;}}
+async function loadPrivateConversation(){if(!activePrivateUserId||!roomId)return;const feed=$('privateConversationFeed');try{const {data:messages,error}=await db.from('pg_private_messages').select('id,sender_id,recipient_id,message,created_at,read_at').eq('room_id',roomId).or('and(sender_id.eq.'+user.id+',recipient_id.eq.'+activePrivateUserId+'),and(sender_id.eq.'+activePrivateUserId+',recipient_id.eq.'+user.id+')').order('created_at',{ascending:true}).limit(200);if(error)throw error;const unread=(messages||[]).filter(m=>m.recipient_id===user.id&&!m.read_at).map(m=>m.id);if(unread.length){const {error:readError}=await db.from('pg_private_messages').update({read_at:new Date().toISOString()}).in('id',unread).eq('recipient_id',user.id);if(readError)throw readError;}feed.innerHTML='';if(!messages?.length){feed.innerHTML='<p class="private-empty">No messages yet. Say hello!</p>';}else{(messages||[]).forEach(row=>{const mine=row.sender_id===user.id;const line=document.createElement('div');line.className='chat-line'+(mine?' mine':'');const member=members.find(m=>m.user_id===row.sender_id);const senderProfile=member?.pg_profiles||{};const img=document.createElement('img');img.className='avatar';img.src=avatar(senderProfile.avatar_url);img.alt=(senderProfile.username||(mine?'You':privateMemberName(activePrivateUserId)))+' avatar';const bubble=document.createElement('div');bubble.className='chat-bubble';const sender=document.createElement('b');sender.textContent=mine?'You':(senderProfile.username||privateMemberName(activePrivateUserId));const body=document.createElement('p');body.textContent=row.message;bubble.append(sender,body);bubble.append(buildMessageActions(row.id,'private',mine));line.append(img,bubble);feed.append(line);});}feed.scrollTop=feed.scrollHeight;await refreshPrivateUnreadCounts();}catch(e){feed.innerHTML='';$('privateStatus').textContent='Could not load private messages. '+e.message;}}
+async function unsendPrivateMessage(messageId){if(!messageId||!user)return;try{const {error}=await db.from('pg_private_messages').delete().eq('id',messageId).eq('sender_id',user.id);if(error)throw error;await loadPrivateConversation();}catch(e){$('privateStatus').textContent='Could not unsend message: '+e.message+'. Check the private-message delete policy SQL.';}}
 async function sendPrivateMessage(){if(!roomId||!activePrivateUserId)return;const message=$('privateInput').value.trim();if(!message)return;$('sendPrivateMessage').disabled=true;$('privateStatus').textContent='';try{const {error}=await db.from('pg_private_messages').insert({room_id:roomId,sender_id:user.id,recipient_id:activePrivateUserId,message});if(error)throw error;$('privateInput').value='';await loadPrivateConversation();}catch(e){$('privateStatus').textContent='Could not send message: '+e.message;}finally{$('sendPrivateMessage').disabled=false;}}
 async function leaveRoom(){if(!profile?.is_host||!roomId)return;if(!confirm('Close this room for everyone? All players will be returned to the lobby. The A-Rank Hall of Fame will remain unchanged.'))return;try{const {error}=await db.rpc('pg_leave_room',{p_room_id:roomId});if(error)throw error;await clearActiveRoom('Room closed. Everyone has been returned to the lobby.');}catch(e){toast(e.message)}}
 async function logout(){stopAccountDeletionWatch();await stopPlayerPresence();if(expiryTimer)clearInterval(expiryTimer);expiryTimer=null;if(countdownTimer)clearInterval(countdownTimer);countdownTimer=null;if(countdownTimer)clearInterval(countdownTimer);countdownTimer=null;if(channel)await db.removeChannel(channel);channel=null;localStorage.removeItem('pyramidRememberSession');await db.auth.signOut();user=null;profile=null;roomId=null;$('sessionTag').textContent='NOT SIGNED IN';$('rememberMe').checked=false;show('auth')}
