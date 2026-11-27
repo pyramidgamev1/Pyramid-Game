@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pyramid Game</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0b0d15;--panel:#171b29;--panel2:#202638;--line:#343d55;--gold:#e8bd69;--text:#f5f4ef;--muted:#aab1c4;--red:#ff8585;--green:#7ed6a4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#303149 0,transparent 48%),var(--bg);color:var(--text);font:15px Inter,system-ui,sans-serif}
+main{width:min(1050px,100%);margin:auto;padding:22px 15px 55px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.brand{font-weight:900;letter-spacing:.16em}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--muted);font-size:11px}
+.card{background:linear-gradient(145deg,#1b2030,#121622);border:1px solid var(--line);border-radius:18px;padding:22px;margin:14px 0;box-shadow:0 15px 45px #0005}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(26px,5vw,38px)}h2{font-size:22px}h3{font-size:15px}.muted,.help{color:var(--muted);line-height:1.55}.help{font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:block;margin:12px 0 6px;color:var(--muted);font-size:12px}
+input,select{width:100%;background:#0d111c;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px;font:inherit}input[type=file]{padding:9px}
+button{border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer;background:var(--gold);color:#241b0c}button.secondary{background:#2a3246;color:var(--text);border:1px solid #414c67}button.danger{background:#49262d;color:#ffdadd;border:1px solid #75434d}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.actions button{flex:1;min-width:130px}
+.hidden{display:none!important}.msg{display:block;width:100%;min-height:18px;color:var(--red);font-size:13px;line-height:1.5;text-align:center;overflow-wrap:anywhere;margin:12px auto 0;padding:0 4px}.auth-inner .msg:empty{min-height:0;margin-top:0}.row{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.avatar{width:42px;height:42px;min-width:42px;max-width:42px;aspect-ratio:1/1;flex:0 0 42px;border-radius:50%;object-fit:cover;object-position:center;background:#333b50;border:1px solid #59637a;display:block;overflow:hidden}.avatar.big{width:88px;height:88px;min-width:88px;max-width:88px;flex:0 0 88px;aspect-ratio:1/1}.player{display:flex;align-items:center;gap:10px;background:#101522;border:1px solid var(--line);border-radius:12px;padding:10px}.player .grow{flex:1;min-width:0}.player small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.player button{padding:8px 10px;font-size:11px}.members{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.account-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.account-tools input{flex:1;min-width:180px}.account-status{font-size:10px;letter-spacing:.08em;color:var(--muted)}.account-status.blocked{color:var(--red)}.account-status.active{color:var(--green)}
+.lobby-profile-card{display:flex;align-items:center;justify-content:center;gap:24px;padding:24px;background:radial-gradient(ellipse at 15% 50%,#5b482533,transparent 55%),linear-gradient(145deg,#1b2030,#121622)}.lobby-profile-avatar{flex:0 0 auto}.lobby-profile-info{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}.lobby-profile-info h2{margin:2px 0;color:var(--gold);overflow-wrap:anywhere}.lobby-profile-info p{margin:0}.lobby-profile-info button{min-width:150px}.lobby-profile-info .avatar-success{min-height:0}@media(max-width:560px){.lobby-profile-card{flex-direction:column;text-align:center;gap:14px}.lobby-profile-info{align-items:center}.lobby-profile-info p{text-align:center}}
+.avatar-editor{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;width:100%;padding:18px 12px;border:1px solid #4b4560;border-radius:18px;background:radial-gradient(circle at 50% 0,#57452b66,transparent 65%),#111624}.avatar-frame{width:112px;height:112px;min-width:112px;max-width:112px;aspect-ratio:1/1;flex:0 0 112px;border-radius:50%;padding:5px;background:linear-gradient(135deg,#f5d58e,#98723b,#f5d58e);box-shadow:0 0 0 4px #e8bd6922,0 0 28px #e8bd6944;overflow:hidden;display:grid;place-items:center}.avatar-frame img{width:100%;height:100%;min-width:0;max-width:100%;flex:0 0 100%;aspect-ratio:1/1;border-radius:50%;object-fit:cover;object-position:center;display:block}.avatar-actions{width:min(360px,100%);display:grid;gap:8px}.avatar-actions input{width:100%;font-size:12px}.avatar-save{position:relative;overflow:hidden}.avatar-save.saving{background:linear-gradient(110deg,#8f6b32,#f4d58e,#8f6b32);background-size:220% 100%;animation:saveShimmer 1s linear infinite}@keyframes saveShimmer{to{background-position:-220% 0}}.avatar-success{color:var(--green);font-size:12px;min-height:15px}.avatar-editor h3{margin:0}.avatar-display-name{font-weight:800;font-size:15px;letter-spacing:.04em;color:var(--gold);margin-top:1px;text-align:center;overflow-wrap:anywhere}.avatar-editor .help{margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#101522;border:1px solid var(--line);padding:12px;border-radius:12px}.stat b{display:block;color:var(--gold);font-size:22px}.stat span{color:var(--muted);font-size:10px}
+.votegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.voteoption{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#101522}.voteoption input{width:auto;accent-color:var(--gold)}
+.pyramid{display:flex;flex-direction:column;align-items:center;gap:8px;margin:20px auto}.tier{display:flex;justify-content:center;gap:8px;width:100%;flex-wrap:wrap}.tierbox{flex:1;min-width:115px;max-width:210px;text-align:center;border-radius:12px;padding:13px 8px;border:1px solid var(--line);background:#202638}.tierbox b{display:block;font-size:20px}.tierbox small{color:var(--muted)}.rank-A{background:#59451f;border-color:#b18a45}.rank-B{background:#263348;border-color:#526d94}.rank-C{background:#263a35;border-color:#527d6b}.rank-D{background:#343142;border-color:#625b79}.rank-F{background:#40272e;border-color:#87505a}.tierbox{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:145px}.tier-players{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.tier-player{display:flex;flex-direction:column;align-items:center;gap:5px;max-width:110px;overflow-wrap:anywhere}.tier-player .avatar{width:48px;height:48px;min-width:48px;max-width:48px;flex:0 0 48px}.hof-row{display:flex;align-items:center;gap:10px;padding:10px;background:#101522;border:1px solid var(--line);border-radius:12px}.hof-row .grow{flex:1;min-width:0}.hof-row small{display:block;color:var(--muted);margin-top:3px}.hof-row button{padding:8px 10px;font-size:11px}.modal-backdrop .success-modal input{margin:8px 0 14px}
+.voting-clock{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px 0;padding:12px 16px;border:1px solid #8c713e;border-radius:14px;background:linear-gradient(110deg,#211c19,#161b29);box-shadow:0 0 22px #e8bd6918}.clock-label{font-size:10px;letter-spacing:.18em;color:var(--muted);font-weight:800}.voting-clock strong{font-size:clamp(24px,5vw,34px);font-variant-numeric:tabular-nums;letter-spacing:.08em;color:#f4d28d;text-shadow:0 0 16px #e8bd6955}.clock-note{font-size:10px;color:var(--muted)}.pyramid-modal{width:min(900px,100%);max-height:90vh;overflow-y:auto;padding:28px 20px}.pyramid-modal .pyramid{width:100%;max-width:780px;gap:10px}.pyramid-modal .tier{width:100%}.pyramid-modal .tierbox{max-width:none;min-width:min(150px,100%);padding:15px 10px;box-shadow:inset 0 0 22px #ffffff08,0 8px 20px #0003}.pyramid-modal .tier-player{max-width:125px}.pyramid-modal .tier-player strong{font-size:12px;overflow-wrap:anywhere}.pyramid-modal .tier-player .avatar{width:52px;height:52px;min-width:52px;max-width:52px;flex:0 0 52px}.pyramid-modal>button{margin-top:14px}
+.voting-modal{width:min(680px,100%);max-height:90vh;overflow-y:auto}.voting-modal .card{margin:10px 0 14px;padding:16px;text-align:left}.voting-modal .votegrid{max-height:42vh;overflow-y:auto}.voting-modal .voting-clock{position:sticky;top:0;z-index:2}.voting-modal .voteoption{cursor:pointer}.room-welcome-modal{border-color:#8e784f}.room-welcome-modal .success-icon{color:#f4d28d}.room-welcome-modal.host-welcome-modal{background:radial-gradient(ellipse at 50% 0,#5b4825 0,transparent 48%),linear-gradient(155deg,#252b42,#101626 75%);border-color:#e0b65f;box-shadow:0 25px 90px #000d,0 0 42px #e0b65f33}.room-welcome-modal.host-welcome-modal:before{border-color:#e9c47766}.room-welcome-modal.host-welcome-modal .success-icon{color:#ffe19a;text-shadow:0 0 24px #f2c76a}.room-welcome-modal.host-welcome-modal button{background:linear-gradient(100deg,#a9782c,#f8dc9b,#b17d32);color:#201605}.setup-duration{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0 15px}.setup-duration label{display:block;text-align:left;color:var(--muted);font-size:11px;font-weight:800;margin-bottom:5px}.setup-duration input{width:100%;box-sizing:border-box}.room-policy{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;margin:12px 0;background:#ffffff08}.room-policy small{display:block;color:var(--muted);margin-top:4px}.room-policy button{white-space:nowrap}.modal-backdrop{position:fixed;inset:0;background:#050711cc;display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;backdrop-filter:blur(5px)}.success-modal{position:relative;overflow:hidden;width:min(440px,100%);background:radial-gradient(ellipse at 50% 0,#66502b 0,transparent 48%),linear-gradient(155deg,#20283a,#0d1220 75%);border:1px solid #b58a49;border-radius:25px;padding:30px 25px;text-align:center;box-shadow:0 25px 90px #000c,0 0 35px #d4a64a22;animation:popIn .35s cubic-bezier(.2,.8,.2,1)}.success-modal:before{content:"";position:absolute;inset:8px;border:1px solid #d5ad6544;border-radius:18px;pointer-events:none}.success-icon{width:76px;height:76px;display:grid;place-items:center;margin:0 auto 17px;color:#ffe2a0;font-size:39px;text-shadow:0 0 18px #f2c76a;animation:floatMark 2.8s ease-in-out infinite}.success-icon:after{content:"";position:absolute;width:82px;height:82px;border:1px solid #d8ad5b88;transform:rotate(45deg);border-radius:13px;animation:spinMark 16s linear infinite}.success-modal h2{font-size:clamp(23px,6vw,29px);margin:0 0 12px;color:#f4d28d;letter-spacing:.02em}.success-modal p{color:#d0d5e2;line-height:1.7;margin:0 0 23px}.name-rules{margin:5px 0 10px;font-size:11px;line-height:1.45;overflow-wrap:anywhere}.rejected-modal{background:radial-gradient(ellipse at 50% 0,#642d39 0,transparent 48%),linear-gradient(155deg,#30202b,#100f19 75%);border-color:#b85a69}.rejected-modal:before{border-color:#e58a9844}.rejected-modal .success-icon{color:#ffabb4;text-shadow:0 0 18px #ff647c}.rejected-modal h2{color:#ffabb4}.rejected-modal button{background:linear-gradient(100deg,#8e3445,#ef9aa5,#8e3445);color:#210b10;box-shadow:0 5px 22px #b8425533}.success-modal button{width:100%;position:relative;z-index:1;background:linear-gradient(100deg,#c28b3c,#f2d18b,#c28b3c);box-shadow:0 5px 22px #c28b3c33;letter-spacing:.1em}.modal-kicker{font-size:10px;letter-spacing:.28em;color:#d2ad6b;margin-bottom:10px}.modal-spark{color:#e9c477;font-size:13px;letter-spacing:.55em;margin:0 0 12px}@keyframes floatMark{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes spinMark{to{transform:rotate(405deg)}}@keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#283149;border:1px solid #59637a;padding:12px 16px;border-radius:10px;max-width:90%;z-index:10}
+.auth-card{min-height:560px;display:flex;align-items:center;justify-content:center}.auth-inner{width:min(420px,100%);max-width:100%;margin:auto;min-width:0}.auth-inner h1{margin:12px 0 5px}.auth-inner #signupPanel h2{text-align:center}.auth-inner #signupPanel>p.muted{text-align:center}.auth-mark{font-size:42px;color:var(--gold);text-align:center;margin-bottom:10px}.auth-inner>h1,.auth-inner>.muted,.auth-inner>.pill{text-align:center}.switchline{text-align:center;color:var(--muted);font-size:13px;margin:22px 0 0}.textbutton{background:none;color:var(--gold);padding:0;border:0;font:inherit;text-decoration:underline}.auth-inner input{margin-bottom:4px}.password-wrap{position:relative;width:100%;margin-bottom:4px}.password-wrap input{padding-right:54px;margin-bottom:0}.password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);padding:7px 9px;background:transparent;color:var(--muted);border:0;font-size:18px;line-height:1}.password-toggle:hover{color:var(--gold)}.password-toggle svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.remember-row{display:flex;align-items:center;gap:9px;margin:13px 0 2px;color:var(--muted);font-size:12px}.remember-row input{width:16px;height:16px;margin:0;accent-color:var(--gold)}
+.terms-row{display:flex;align-items:flex-start;gap:9px;margin:14px 0 4px;color:var(--muted);font-size:12px;line-height:1.5}.terms-row input{width:16px;height:16px;flex:0 0 16px;margin:2px 0 0;accent-color:var(--gold)}.terms-link{background:none;color:var(--gold);padding:0;border:0;text-decoration:underline;font:inherit}.site-footer{position:fixed;z-index:20;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:8px;align-items:center;padding:9px;background:#0b0d15ed;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}.terms-modal{width:min(600px,100%);max-height:82vh;overflow:auto;text-align:left}.terms-modal h2{text-align:center}.terms-modal p,.terms-modal li{color:#d0d5e2;line-height:1.6}.terms-modal .terms-actions{display:flex;gap:9px;margin-top:18px}.terms-modal .terms-actions button{flex:1}.empty-modal .success-icon{font-size:42px}.empty-modal .success-modal button.secondary{margin-top:9px;background:#2a3246;color:var(--text);box-shadow:none;letter-spacing:normal}
+.delete-confirm-modal .success-icon{font-weight:900;color:#ff9999;text-shadow:0 0 18px #ff647c}.delete-confirm-actions{display:flex;gap:10px;position:relative;z-index:1}.delete-confirm-actions button{flex:1;width:auto;min-width:0}.delete-confirm-actions #confirmDeleteAccount{background:linear-gradient(100deg,#8e3445,#ef9aa5,#8e3445);color:#210b10;box-shadow:0 5px 22px #b8425533}.delete-confirm-actions #cancelDeleteAccount{background:#2a3246;color:var(--text);box-shadow:none;letter-spacing:.05em}@media(max-width:420px){.delete-confirm-actions{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media(max-width:620px){main{padding:12px 10px 60px}.grid,.members,.votegrid{grid-template-columns:1fr}.card{padding:16px 13px}.top{align-items:flex-start}.stats{gap:6px}.stat{padding:9px}.stat b{font-size:18px}.auth-card{min-height:0;display:block;padding:22px 15px}.auth-inner{width:100%;max-width:100%;min-width:0}.auth-inner input{min-width:0}.auth-inner .msg{font-size:13px;padding:0 2px}.terms-row{font-size:12px;gap:8px}.switchline{line-height:1.6}}
+
+.leaderboard-launch-card{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px;margin:14px 0;border:1px solid #9b7847;border-radius:20px;background:radial-gradient(ellipse at 15% 0,#d7a94b30,transparent 55%),linear-gradient(115deg,#24243a,#111724 72%);box-shadow:0 12px 38px #0006}.leaderboard-launch-card:after{content:"♛";position:absolute;right:30%;top:-28px;font-size:130px;color:#f2d18b0c;pointer-events:none}.leaderboard-launch-copy{position:relative;z-index:1}.leaderboard-launch-copy h2{margin:7px 0;font-size:clamp(20px,4vw,27px);color:#f4d28d}.leaderboard-launch-copy p{margin:0;color:#b9bfd0;font-size:13px}.leaderboard-eyebrow{font-size:10px;letter-spacing:.2em;color:#e9c477;font-weight:900}.leaderboard-open-btn{position:relative;z-index:1;white-space:nowrap;background:linear-gradient(110deg,#9a6d2e,#f3d48f,#b47c34);color:#211707;box-shadow:0 7px 25px #d7a94b33;letter-spacing:.07em}.leaderboard-modal{width:min(780px,100%);max-height:min(90vh,900px);overflow:auto;position:relative;padding:clamp(18px,4vw,30px);border:1px solid #b58b4d;border-radius:24px;background:radial-gradient(ellipse at 50% 0,#70532d55,transparent 42%),linear-gradient(155deg,#202638,#0b101b 78%);box-shadow:0 25px 100px #000e;animation:popIn .32s cubic-bezier(.2,.8,.2,1)}.leaderboard-modal-top{display:flex;justify-content:center;gap:15px;align-items:flex-start;position:relative}.leaderboard-modal-top>div:first-child{flex:1;text-align:center}.leaderboard-modal-top .leaderboard-close{position:absolute;right:0;top:0}#hallOfFame>p.muted{text-align:center;margin:14px auto;max-width:560px}.leaderboard-modal-top h2{font-size:clamp(24px,5vw,34px);color:#f4d28d;margin:9px 0 5px}.leaderboard-modal-top p{color:#b9bfd0;margin:0;font-size:13px}.leaderboard-close{width:38px;height:38px;flex:0 0 38px;padding:0;border-radius:50%;font-size:25px;background:#2b3347;color:#fff;border:1px solid #58617a}.leaderboard-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:22px 0}.leaderboard-stats>div{padding:12px 8px;text-align:center;border:1px solid #45445a;border-radius:13px;background:#ffffff08}.leaderboard-stats strong{display:block;color:#f3d28e;font-size:23px}.leaderboard-stats span{display:block;color:#aeb6c9;font-size:9px;letter-spacing:.09em;margin-top:3px}.leaderboard-section-label{text-align:center;color:#d8b875;font-size:10px;font-weight:900;letter-spacing:.2em;margin:22px 0 13px}.hall-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}.podium-card{min-width:0;text-align:center;padding:15px 8px 13px;border:1px solid #79613d;border-radius:15px;background:linear-gradient(160deg,#59452b66,#151b29);position:relative}.podium-card:nth-child(2){transform:translateY(-8px);border-color:#d7b76e;background:linear-gradient(160deg,#80602d77,#171d2b)}.podium-card .avatar{margin:8px auto;width:58px;height:58px;min-width:58px;max-width:58px;flex:0 0 58px;border:2px solid #d9b96e;box-shadow:0 0 20px #d7b76e33}.podium-medal{font-size:21px}.podium-card b{display:block;overflow-wrap:anywhere;font-size:12px}.podium-card small{display:block;color:#c1c7d5;font-size:10px;margin-top:5px}.podium-empty{grid-column:1/-1;text-align:center;color:#aeb6c9;border:1px dashed #51566b;border-radius:14px;padding:22px}.hall-list{display:grid;gap:8px}.hall-list .hof-row{background:linear-gradient(100deg,#ffffff0a,#ffffff03);border-color:#3a4358}.hall-list .hof-row:before{content:attr(data-rank);color:#e5c47d;font-weight:900;font-size:14px;min-width:26px}.hall-list .hof-row:nth-child(1):before{color:#f6d77f}.hall-list .hof-row small{font-size:10px}.leaderboard-footer{text-align:center;color:#b99a60;font-size:9px;letter-spacing:.17em;margin-top:24px}.leaderboard-modal .msg{margin-top:10px}
+@media(max-width:560px){.leaderboard-launch-card{align-items:stretch;flex-direction:column}.leaderboard-open-btn{width:100%}.leaderboard-modal{padding:17px 13px}.leaderboard-stats{gap:6px}.leaderboard-stats span{font-size:8px}.podium-card{padding:12px 5px}.podium-card .avatar{width:48px;height:48px;min-width:48px;max-width:48px;flex-basis:48px}.podium-card b{font-size:11px}}
+
+
+/* Clean, readable pyramid: stays closed until a results button is pressed. */
+.pyramid-modal{width:min(960px,100%);max-height:90vh;overflow-y:auto;padding:24px 20px;background:linear-gradient(160deg,#182235,#0d1422 82%);border:1px solid #3d4c66;border-radius:20px;box-shadow:0 24px 70px #000c}
+.pyramid-modal:before,.pyramid-modal .success-icon,.pyramid-modal .modal-spark{display:none}
+.pyramid-modal .modal-kicker{color:#aab8ce;letter-spacing:.2em;margin-bottom:8px}
+.pyramid-modal h2{color:#f5f7fb;font-size:clamp(24px,4vw,32px);margin:4px 0 8px}
+.pyramid-modal>p{color:#aebbd0;font-size:13px;margin:0 auto 18px;max-width:620px}
+.pyramid-modal .pyramid{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:860px;margin:18px auto}
+.pyramid-modal .tier{display:flex;justify-content:center;width:100%;gap:8px}
+.pyramid-modal .tierbox{width:100%;max-width:820px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:13px 10px;border:1px solid #3d4b62;border-radius:15px;background:#172235;box-shadow:none}
+.pyramid-modal .tierbox>b{display:grid;place-items:center;width:auto;min-width:30px;height:28px;padding:0 9px;border-radius:8px;background:#2a3a54;color:#fff;font-size:12px;letter-spacing:.06em}
+.pyramid-modal .tier-players{display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:9px;width:100%}
+.pyramid-modal .tier-player{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:clamp(78px,12%,112px);max-width:112px;min-height:0;padding:8px 6px;border:1px solid #42516a;border-radius:13px;background:#202d42;overflow-wrap:anywhere;transition:transform .15s ease,border-color .15s ease}
+.pyramid-modal .tier-player strong{color:#f5f7fb;font-size:10px;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+.pyramid-modal .tier-player small{color:#b9c6d9;font-size:11px;font-weight:800}
+.pyramid-modal .tier-player .avatar{width:38px;height:38px;min-width:38px;max-width:38px;flex:0 0 38px;border:2px solid #8091ad;box-shadow:0 0 0 3px #ffffff0b}
+.pyramid-modal .rank-player-A{background:linear-gradient(155deg,#4a3b21,#252d3c);border-color:#e1b85f;box-shadow:0 0 0 1px #e1b85f33,0 7px 20px #d9aa4c18}
+.pyramid-modal .rank-player-A .avatar{border-color:#f0cb79;box-shadow:0 0 16px #e5bb5c45}
+.pyramid-modal .rank-player-A strong{color:#ffe4a5}
+.pyramid-modal .rank-A .tierbox>b,.pyramid-modal .tierbox.rank-A>b{background:#c59a4d;color:#1c160b}
+.pyramid-modal .rank-B .tierbox>b{background:#526d94}
+.pyramid-modal .rank-C .tierbox>b{background:#4d806d}
+.pyramid-modal .rank-D .tierbox>b{background:#6c648b}
+.pyramid-modal .rank-F .tierbox>b{background:#9b5965}
+.pyramid-modal .tier:nth-child(1){width:36%}
+.pyramid-modal .tier:nth-child(2){width:52%}
+.pyramid-modal .tier:nth-child(3){width:68%}
+.pyramid-modal .tier:nth-child(4){width:84%}
+.pyramid-modal .tier:nth-child(n+5){width:100%}
+.pyramid-modal>button{display:block;width:min(320px,100%);margin:14px auto 0;background:#2b3951;color:#f5f7fb;border:1px solid #52627e;box-shadow:none;letter-spacing:.04em}
+@media(max-width:560px){.pyramid-modal{padding:16px 8px}.pyramid-modal .pyramid{gap:7px;margin:12px auto}.pyramid-modal .tier{gap:4px}.pyramid-modal .tierbox{padding:8px 5px;gap:6px;border-radius:11px}.pyramid-modal .tierbox>b{width:25px;height:25px;border-radius:7px;font-size:12px}.pyramid-modal .tier-players{gap:5px}.pyramid-modal .tier-player{width:clamp(54px,17vw,88px);min-width:0;max-width:88px;min-height:0;padding:6px 4px;gap:4px;border-radius:9px}.pyramid-modal .tier-player strong{font-size:clamp(8px,2.5vw,10px);line-height:1.15}.pyramid-modal .tier-player small{font-size:8px}.pyramid-modal .tier-player .avatar{width:30px;height:30px;min-width:30px;max-width:30px;flex:0 0 30px}.pyramid-modal h2{font-size:clamp(18px,5vw,25px)}.pyramid-modal>p{font-size:11px}}
+
+
+/* Room group chat */
+.chat-launch{display:inline-flex;align-items:center;gap:8px}.chat-launch svg{width:18px;height:18px}.chat-launch:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(1)}.chat-unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#e53945;color:#fff;font-size:11px;font-weight:800;line-height:1;box-shadow:0 0 0 2px #252d3e;animation:chatBadgePop .22s ease-out}.chat-unread-badge.hidden{display:none}@keyframes chatBadgePop{from{transform:scale(.65)}to{transform:scale(1)}}/* Messenger-style room chat: large centered window with a full-width composer */
+.chat-modal{width:min(720px,calc(100vw - 24px));height:min(920px,calc(100dvh - 24px));min-height:480px;display:flex;flex-direction:column;text-align:left;padding:0;background:#171b29;border:1px solid #343d55;border-radius:16px;box-shadow:0 24px 80px #000b;overflow:hidden}
+.chat-modal:before{display:none}.chat-modal h2{color:var(--text);font-size:20px;margin:2px 0 3px}.chat-modal .modal-kicker{color:var(--muted)}.chat-modal>p{color:var(--muted)}
+.chat-head{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);background:#1c2231}.chat-head>div{min-width:0}.chat-head p{margin:0;font-size:12px}
+.chat-feed{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:20px;background:#101522}
+.chat-line{display:flex;align-items:flex-end;gap:9px;max-width:92%;width:fit-content}.chat-line.mine{align-self:flex-end;flex-direction:row-reverse}.chat-line .avatar{width:34px;height:34px;min-width:34px;max-width:34px;flex:0 0 34px}
+.chat-bubble{min-width:0;max-width:100%;background:#252d3e;border:1px solid #39445b;border-radius:14px 14px 14px 4px;padding:10px 13px;overflow-wrap:anywhere}.chat-line.mine .chat-bubble{background:#30394a;border-color:#4b566c;border-radius:14px 14px 4px 14px}.chat-bubble b{display:block;font-size:11px;color:#c3cad8;margin-bottom:4px}.chat-bubble p{margin:0;color:var(--text);white-space:pre-wrap;line-height:1.45}.chat-time{font-size:10px;color:var(--muted);margin-top:5px}.chat-seen{font-size:10px;color:#aebbd0;margin-top:5px;text-align:right}.chat-seen strong{color:#d8e4f5;font-weight:600}.chat-compose{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;width:100%;box-sizing:border-box;border-top:1px solid var(--line);padding:14px 16px;background:#1c2231}.chat-compose textarea{display:block;grid-column:1;grid-row:1;width:100%;min-width:0;max-width:100%;height:64px;min-height:64px;max-height:140px;box-sizing:border-box;writing-mode:horizontal-tb;direction:ltr;text-align:left;white-space:pre-wrap;resize:vertical;background:#101522;color:var(--text);border:1px solid #46516a;border-radius:12px;padding:12px;font:inherit;line-height:1.4}.chat-compose textarea:focus{outline:2px solid #68758e;outline-offset:1px}.chat-compose button{grid-column:2;grid-row:1;align-self:stretch;white-space:nowrap;min-width:84px;background:#344056;color:#fff;border:1px solid #53617a;padding:12px 16px}.chat-modal #chatStatus{flex:0 0 auto;margin:0;padding:0 16px 6px;min-height:0}.chat-disabled-note{font-size:12px;color:var(--muted);margin:0;padding:6px 16px 8px}.chat-close-row{flex:0 0 auto;display:flex;justify-content:center;padding:10px 16px 14px;border-top:1px solid var(--line);background:#171b29}.chat-close-row button{min-width:160px;background:#2a3246;color:var(--text);border:1px solid #414c67;padding:10px 20px}
+@media(max-width:600px){.modal-backdrop:has(.chat-modal){padding:6px}.chat-modal{width:100%;height:calc(100dvh - 12px);min-height:360px;border-radius:12px}.chat-head{padding:13px}.chat-feed{padding:14px 10px}.chat-line{max-width:94%}.chat-compose{grid-template-columns:minmax(0,1fr) auto;padding:10px;gap:7px}.chat-compose textarea{width:100%;height:60px;min-height:60px}.chat-compose button{min-width:66px;padding:11px 12px}}
+
+
+
+/* Private one-to-one messages */
+.private-message-btn{margin-left:auto;flex:0 0 30px;width:30px;min-width:30px;height:30px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:0!important;line-height:1;color:var(--muted,currentColor)!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:8px}.private-message-btn svg{display:block;width:16px;height:16px}.private-unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#e53945;color:#fff;font-size:11px;font-weight:800;line-height:1;margin-left:5px;box-shadow:0 0 0 2px #252d3e;animation:chatBadgePop .22s ease-out}.private-unread-badge.hidden{display:none}.private-modal{width:min(720px,calc(100vw - 24px));height:min(920px,calc(100dvh - 24px));min-height:480px;display:flex;flex-direction:column;text-align:left;padding:0;background:#171b29;border:1px solid #343d55;border-radius:16px;overflow:hidden}.private-modal .chat-head{justify-content:space-between}.private-modal .chat-feed{flex:1;min-height:0}.private-modal .chat-compose{grid-template-columns:minmax(0,1fr) auto}.private-modal .chat-close-row{padding-bottom:12px}.private-modal .private-chat-actions{gap:10px}.private-modal .private-chat-actions button{flex:1;min-width:0;max-width:220px}.private-header-actions{display:flex;gap:8px;align-items:center}.private-empty{margin:auto;color:var(--muted);text-align:center;padding:24px}@media(max-width:600px){.private-modal{width:100%;height:calc(100dvh - 12px);min-height:360px}.private-message-btn{padding:7px 8px;font-size:10px}}
+
+/* Pyramid results typography and responsive layout polish only */
+.pyramid-modal {
+  width: min(960px, 100%);
+  padding: clamp(14px, 2.8vw, 24px);
+}
+.pyramid-modal .pyramid {
+  width: 100%;
+  max-width: 880px;
+  gap: clamp(6px, 1.1vw, 10px);
+}
+.pyramid-modal .tier {
+  min-width: 0;
+  align-items: stretch;
+}
+.pyramid-modal .tierbox {
+  min-width: 0;
+  padding: clamp(8px, 1.5vw, 13px);
+  gap: 9px;
+}
+.pyramid-modal .tier-players {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 78px), 1fr));
+  align-items: stretch;
+  justify-items: stretch;
+  gap: clamp(5px, 1vw, 9px);
+  min-width: 0;
+}
+.pyramid-modal .tier-player {
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  padding: 8px 5px;
+  gap: 5px;
+  overflow: hidden;
+}
+.pyramid-modal .tier-player strong,
+.pyramid-modal .tier-player b {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font-size: clamp(9px, 1.15vw, 11px);
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: auto;
+}
+.pyramid-modal .tier-player small {
+  max-width: 100%;
+  font-size: clamp(8px, 1vw, 10px);
+  line-height: 1.2;
+  white-space: nowrap;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.pyramid-modal .tier-player .avatar {
+  width: clamp(30px, 4vw, 40px);
+  height: clamp(30px, 4vw, 40px);
+  min-width: clamp(30px, 4vw, 40px);
+  max-width: clamp(30px, 4vw, 40px);
+  flex: 0 0 clamp(30px, 4vw, 40px);
+}
+.pyramid-modal .tierbox > b {
+  flex: 0 0 auto;
+  min-width: 58px;
+  height: auto;
+  min-height: 27px;
+  padding: 5px 10px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .pyramid-modal {
+    width: 100%;
+    max-height: 92dvh;
+    padding: 14px 7px;
+  }
+  .pyramid-modal .pyramid {
+    gap: 6px;
+    margin: 10px auto;
+  }
+  .pyramid-modal .tier {
+    gap: 3px;
+  }
+  .pyramid-modal .tier:nth-child(1) { width: 62%; }
+  .pyramid-modal .tier:nth-child(2) { width: 74%; }
+  .pyramid-modal .tier:nth-child(3) { width: 86%; }
+  .pyramid-modal .tier:nth-child(4) { width: 94%; }
+  .pyramid-modal .tier:nth-child(n+5) { width: 100%; }
+  .pyramid-modal .tierbox {
+    padding: 7px 4px;
+    gap: 6px;
+    border-radius: 10px;
+  }
+  .pyramid-modal .tier-players {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 62px), 1fr));
+    gap: 4px;
+  }
+  .pyramid-modal .tier-player {
+    padding: 5px 3px;
+    gap: 4px;
+    border-radius: 8px;
+  }
+  .pyramid-modal .tier-player strong,
+  .pyramid-modal .tier-player b {
+    font-size: clamp(8px, 2.55vw, 10px);
+    line-height: 1.18;
+  }
+  .pyramid-modal .tier-player small {
+    font-size: 8px;
+  }
+  .pyramid-modal .tier-player .avatar {
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+    max-width: 29px;
+    flex-basis: 29px;
+  }
+  .pyramid-modal h2 {
+    font-size: clamp(18px, 5vw, 25px);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .pyramid-modal > p {
+    max-width: 34em;
+    padding: 0 5px;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .pyramid-modal > button {
+    width: calc(100% - 12px);
+    margin-top: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .pyramid-modal .tier:nth-child(1) { width: 70%; }
+  .pyramid-modal .tier:nth-child(2) { width: 80%; }
+  .pyramid-modal .tier:nth-child(3) { width: 90%; }
+  .pyramid-modal .tier:nth-child(4) { width: 96%; }
+  .pyramid-modal .tier-players {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 56px), 1fr));
+  }
+  .pyramid-modal .tier-player strong,
+  .pyramid-modal .tier-player b {
+    font-size: 8px;
+  }
+}
+
+
+.pyramid-app-icon{display:inline-block;width:1.35em;height:1.35em;object-fit:cover;border-radius:22%;vertical-align:middle;box-shadow:0 2px 9px #0006}.brand .pyramid-app-icon{width:24px;height:24px;margin-right:7px}.auth-mark .pyramid-app-icon{width:52px;height:52px}.success-icon .pyramid-app-icon{width:58px;height:58px;border-radius:20%}.site-footer .pyramid-app-icon{width:15px;height:15px}
+
+/* Winners podium and shareable result-card controls */
+.winner-podium{width:min(760px,100%);margin:22px auto 14px;padding:18px 14px;border:1px solid #6c5734;border-radius:18px;background:radial-gradient(ellipse at 50% 0,#6a512533,transparent 65%),linear-gradient(145deg,#1a2232,#111827);}
+.podium-heading{text-align:center;margin-bottom:14px}.podium-heading>span{font-size:9px;letter-spacing:.2em;color:#e8bd69;font-weight:900}.podium-heading h3{font-size:20px;letter-spacing:.1em;color:#f4d28d;margin:5px 0}.podium-heading p{font-size:11px;color:#aab1c4;margin:0}.podium-players{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:end}.podium-place{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:12px 7px 10px;border:1px solid #46516a;border-radius:12px;background:#202a3d;min-height:126px}.podium-place.place-1{min-height:158px;border-color:#d9b56a;background:linear-gradient(160deg,#554322,#242c3b);box-shadow:0 0 22px #e8bd6922}.podium-place.place-2{border-color:#8997aa}.podium-place.place-3{border-color:#9a765b}.podium-medal{font-size:23px;line-height:1.1;margin-bottom:6px}.podium-place strong{font-size:12px;color:#fff;overflow-wrap:anywhere;max-width:100%}.podium-place small{font-size:10px;color:#c5ccda;margin-top:5px}.podium-place .podium-names{display:grid;gap:3px;width:100%}.podium-place .podium-names span{font-size:10px;overflow-wrap:anywhere;color:#f5f4ef}.podium-empty{grid-column:1/-1;text-align:center;color:#aab1c4;font-size:12px;padding:16px}.result-card-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:12px auto 5px}.result-card-actions button{min-width:min(210px,100%);flex:1 1 180px}.pyramid-modal #resultCardStatus{min-height:0;margin:6px auto 0;text-align:center}.pyramid-modal #closeResults{margin-top:12px}
+@media(max-width:480px){.winner-podium{padding:13px 7px;margin:16px auto 10px}.podium-place{padding:9px 4px;min-height:112px}.podium-place.place-1{min-height:138px}.podium-place strong{font-size:10px}.podium-place .podium-names span{font-size:9px}.podium-medal{font-size:19px}.result-card-actions{gap:7px}.result-card-actions button{font-size:10px;padding:11px 8px;min-width:0}}
+
+/* Private-message layout fixes: compact window, safe wrapping, and protected player names */
+.private-modal{
+  width:min(460px,calc(100vw - 28px));
+  max-width:460px;
+  height:min(680px,calc(100dvh - 24px));
+  min-height:360px;
+}
+.private-modal .chat-head{gap:8px;padding:13px 15px;align-items:flex-start}
+.private-modal .chat-head>div:first-child{flex:1;min-width:0}
+.private-modal #privateMessagesTitle{font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+.private-modal #privateMessagesSubtitle{font-size:11px;line-height:1.35;overflow-wrap:anywhere;max-width:100%}
+.private-modal .chat-feed{padding:14px;gap:10px}
+.private-modal .chat-line{max-width:82%;width:fit-content;min-width:0}
+.private-modal .chat-bubble{max-width:100%;min-width:0;padding:9px 11px;overflow-wrap:anywhere;word-break:break-word}
+.private-modal .chat-bubble p{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.private-modal .chat-compose{padding:10px 12px;gap:7px}
+.private-modal .chat-compose textarea{height:54px;min-height:54px;max-height:100px}
+.private-modal .chat-compose button{min-width:62px;padding:9px 11px}
+.private-modal .chat-close-row{padding:8px 12px 11px}
+#memberList .player{min-width:0;gap:8px}
+#memberList .player .grow{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+#memberList .player .grow b{display:block;overflow-wrap:anywhere;word-break:break-word}
+#memberList .private-message-btn{flex:0 0 30px;width:30px;max-width:30px;min-width:30px;height:30px;padding:0!important;font-size:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+@media(max-width:600px){
+ .private-modal{width:calc(100vw - 20px);height:calc(100dvh - 20px);min-height:340px}
+ .private-modal .chat-head{padding:11px 12px}
+ .private-modal .chat-feed{padding:10px 8px}
+ .private-modal .chat-line{max-width:88%}
+ #memberList .player{gap:6px}
+ #memberList .private-message-btn{width:28px;min-width:28px;height:28px;max-width:28px;padding:0!important;font-size:0!important}
+}
+
+
+/* Final compact private conversation sizing */
+#privateMessagesModal .private-modal{
+  width: min(340px, calc(100vw - 32px)) !important;
+  max-width: 340px !important;
+  height: min(590px, calc(100dvh - 32px));
+  min-height: 320px;
+  margin-inline: auto;
+}
+#privateMessagesModal .private-modal .chat-head{
+  padding: 10px 12px;
+  gap: 6px;
+}
+#privateMessagesModal .private-modal .modal-kicker{
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+#privateMessagesModal .private-modal #privateMessagesTitle{
+  font-size: 16px;
+  line-height: 1.2;
+}
+#privateMessagesModal .private-modal #privateMessagesSubtitle{
+  font-size: 10px;
+  line-height: 1.3;
+  margin-top: 4px;
+}
+#privateMessagesModal .private-modal .chat-feed{
+  padding: 9px;
+}
+#privateMessagesModal .private-modal .chat-line{
+  max-width: 88%;
+}
+#privateMessagesModal .private-modal .chat-bubble{
+  padding: 7px 9px;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+#privateMessagesModal .private-modal .chat-compose{
+  padding: 8px;
+  gap: 6px;
+}
+#privateMessagesModal .private-modal .chat-compose textarea{
+  min-height: 44px;
+  height: 44px;
+  font-size: 12px;
+}
+#privateMessagesModal .private-modal .chat-compose button{
+  min-width: 52px;
+  padding: 7px 9px;
+  font-size: 10px;
+}
+#privateMessagesModal .private-modal .chat-close-row{
+  padding: 6px 9px 9px;
+}
+@media(max-width:600px){
+  #privateMessagesModal .private-modal{
+    width: min(320px, calc(100vw - 28px)) !important;
+    max-width: 320px !important;
+    height: min(560px, calc(100dvh - 28px));
+    min-height: 300px;
+  }
+}
+
+
+/* Match private conversation window to the Group Chat window and unify unread badges. */
+.private-modal {
+  width: min(720px, calc(100vw - 24px)) !important;
+  height: min(920px, calc(100dvh - 24px)) !important;
+  min-height: 480px !important;
+}
+@media (max-width: 600px) {
+  .private-modal {
+    width: 100% !important;
+    height: calc(100dvh - 12px) !important;
+    min-height: 360px !important;
+  }
+}
+.private-unread-badge,
+.chat-unread-badge {
+  background: #e53945 !important;
+  color: #fff !important;
+}
+/* Message labels and more readable private-chat bubbles. Popup dimensions remain unchanged. */
+#memberList .private-message-btn,
+.private-message-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 60px !important;
+  max-width: none !important;
+  height: 30px !important;
+  padding: 6px 9px !important;
+  font-size: 10px !important;
+  line-height: 1 !important;
+  letter-spacing: .04em;
+  font-weight: 800;
+  white-space: nowrap;
+  background: transparent !important;
+  border: 1px solid var(--border, #46516a) !important;
+  box-shadow: none !important;
+  color: var(--text, #e9edf7) !important;
+}
+.private-message-btn svg { display: none !important; }
+.private-message-btn .private-unread-badge {
+  display: inline-flex;
+  font-size: 9px !important;
+  margin-left: 5px;
+}
+#privateConversationFeed .chat-line .avatar{width:30px;height:30px;min-width:30px;max-width:30px;flex:0 0 30px;border-radius:50%;object-fit:cover}
+#privateConversationFeed .chat-line {
+  width: fit-content !important;
+  max-width: 92% !important;
+  min-width: 0 !important;
+}
+#privateConversationFeed .chat-bubble {
+  width: fit-content;
+  max-width: 100% !important;
+  min-width: 170px !important;
+  box-sizing: border-box;
+  padding: 11px 14px !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+#privateConversationFeed .chat-bubble p {
+  max-width: 100% !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+@media (max-width: 600px) {
+  #memberList .private-message-btn {
+    height: 28px !important;
+    min-width: 55px !important;
+    padding: 5px 8px !important;
+    font-size: 9px !important;
+  }
+  #privateConversationFeed .chat-line { max-width: 94% !important; }
+  #privateConversationFeed .chat-bubble {
+    min-width: 145px !important;
+    max-width: 100% !important;
+    padding: 10px 12px !important;
+  }
+  #privateConversationFeed .chat-bubble p { font-size: 13px !important; }
+}
+
+</style>
+</head>
+<body><main>
+<header class="top"><div class="brand"><img class="pyramid-app-icon" src="https://play-lh.googleusercontent.com/8Yc9OyKkJjWeyHtdPopfy4ALtUUu8XVqcilAsj6j4Bhy2kHTM2hX5Pg2kofdkhXzdYyKSI2bPHwZs36GFJli=w240-h480" alt="Pyramid app icon"> PYRAMID GAME<small>PYRAMID VOTING GAME</small></div><span id="sessionTag" class="pill">NOT SIGNED IN</span></header>
+
+<section id="auth" class="card auth-card hidden">
+ <div class="auth-inner">
+  <div class="auth-mark"><img class="pyramid-app-icon" src="https://play-lh.googleusercontent.com/8Yc9OyKkJjWeyHtdPopfy4ALtUUu8XVqcilAsj6j4Bhy2kHTM2hX5Pg2kofdkhXzdYyKSI2bPHwZs36GFJli=w240-h480" alt="Pyramid app icon"></div>
+  <h1>Welcome back</h1><p class="muted">Log in to enter your Pyramid Game room.</p>
+  <div id="loginPanel">
+   <label class="field" for="liName">YOUR NAME</label><input id="liName" type="text" maxlength="24" autocomplete="username" placeholder="Enter your name">
+   <label class="field" for="liPass">PASSWORD</label><div class="password-wrap"><input id="liPass" type="password" autocomplete="current-password" placeholder="Enter your password"><button class="password-toggle" id="toggleLoginPassword" type="button" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+   <label class="remember-row"><input id="rememberMe" type="checkbox" checked> <span>Remember me on this device (auto-login)</span></label>
+   <button id="login" style="width:100%;margin-top:16px">LOG IN</button>
+   <p class="switchline">Don't have an account? <button id="showSignup" class="textbutton">Create an account</button></p>
+  </div>
+  <div id="signupPanel" class="hidden">
+   <h2>Create your account</h2><p class="muted">Use your name and password. Your account must be approved by the host before you can enter the game.</p>
+   <label class="field" for="suName">YOUR NAME</label><input id="suName" type="text" maxlength="24" autocomplete="username" placeholder="Choose a name" pattern="[A-Za-z]+( [A-Za-z]+)*" aria-describedby="nameRules">
+   <label class="field" for="suPass">PASSWORD</label><div class="password-wrap"><input id="suPass" type="password" autocomplete="new-password" placeholder="At least 8 characters"><button class="password-toggle" id="toggleSignupPassword" type="button" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6 7 10 7 10-7 10-7-3.6-7-10-7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+   <label class="terms-row"><input id="acceptTerms" type="checkbox"><span>I have read and agree to the <button class="terms-link" type="button" data-open-terms>Terms and Conditions</button>.</span></label><button id="signup" style="width:100%;margin-top:16px">CREATE ACCOUNT</button>
+   <p class="switchline">Already have an account? <button id="showLogin" class="textbutton">Log in</button></p>
+  </div>
+  <div id="authMsg" class="msg" role="status" aria-live="polite"></div>
+ </div>
+</section>
+
+<section id="pendingApproval" class="card hidden auth-card"><div class="auth-inner" style="text-align:center"><div class="auth-mark">♛</div><div class="pill">APPLICATION RECEIVED</div><h1>Awaiting Your Approval</h1><p class="muted">Your account is registered. Keep this page open — the host's decision will appear here automatically. You do not need to log in again while waiting.</p><div class="success-icon" style="margin:18px auto">✦</div><p id="pendingStatusText" class="muted">The Pyramid gates are checking your request...</p></div></section>
+<section id="profileSetup" class="card hidden">
+ <div class="auth-inner">
+  <div class="auth-mark"><img class="pyramid-app-icon" src="https://play-lh.googleusercontent.com/8Yc9OyKkJjWeyHtdPopfy4ALtUUu8XVqcilAsj6j4Bhy2kHTM2hX5Pg2kofdkhXzdYyKSI2bPHwZs36GFJli=w240-h480" alt="Pyramid app icon"></div><div class="pill">ACCOUNT SETUP · STEP 2</div>
+  <h1>Make it yours</h1><p class="muted">Choose the username other players will see and upload your avatar.</p>
+  <label class="field">USERNAME</label><input id="profileName" maxlength="24" placeholder="Choose a unique username">
+  <div class="avatar-editor" style="margin-top:18px"><div class="avatar-frame"><img id="profileAvatarPreview" alt="Avatar preview" src=""></div><div id="profileAvatarName" class="avatar-display-name">YOUR NAME</div><div class="avatar-actions"><label class="field" for="profileAvatar">CHOOSE YOUR AVATAR</label><input id="profileAvatar" type="file" accept="image/png,image/jpeg,image/webp"><p class="help">Centered circular crop · JPG, PNG or WEBP · maximum 2 MB</p></div></div>
+  <button id="finishProfile" style="width:100%;margin-top:14px">SAVE PROFILE & CONTINUE</button>
+  <div id="profileMsg" class="msg"></div>
+ </div>
+</section>
+<section id="lobby" class="hidden">
+ <div class="card lobby-profile-card">
+  <div class="lobby-profile-avatar"><div class="avatar-frame"><img id="myAvatar" class="avatar big" alt="Your avatar"></div></div>
+  <div class="lobby-profile-info"><span class="pill">YOUR PROFILE</span><h2 id="myAvatarName" class="avatar-display-name">PLAYER</h2>
+   <button id="changeAvatarButton" class="secondary" type="button">CHANGE AVATAR</button>
+   <input id="avatarChange" class="hidden" type="file" accept="image/png,image/jpeg,image/webp">
+   <button id="saveAvatar" class="hidden avatar-save" type="button">SAVE AVATAR</button>
+   <button id="deleteAvatar" class="secondary" type="button">DELETE AVATAR</button>
+   <div id="avatarSaveStatus" class="avatar-success" aria-live="polite"></div>
+  </div>
+ </div>
+ <div class="card">
+  <div class="row between"><div><div class="pill" id="lobbyRolePill">PLAYER LOBBY</div><h2 id="hello">Welcome</h2></div></div>
+  <div class="grid">
+   <div id="joinBox"><h3>Join a room</h3><label class="field">ROOM CODE</label><input id="joinCode" maxlength="8" placeholder="Enter room code"><button id="joinRoom" style="width:100%;margin-top:10px">JOIN ROOM</button></div>
+   <div id="createBox" class="hidden"><h3>Create a room</h3><label class="field">ROOM NAME</label><input id="roomName" maxlength="40" placeholder="Friday Pyramid Game"><button id="createRoom" style="width:100%">CREATE ROOM</button></div>
+  </div>
+  <div class="actions"><button id="logout" class="secondary">LOG OUT</button></div><div id="lobbyMsg" class="msg"></div>
+ </div>
+ <div id="pendingAccountsCard" class="card hidden">
+  <div class="row between"><div><h2>Account approval</h2><p class="muted">Review new players before they can enter the game.</p></div><button id="refreshPending" class="secondary" type="button">REFRESH</button></div>
+  <div id="pendingAccounts" class="members"></div><div id="approvalMsg" class="msg"></div>
+ </div>
+ <div id="hostAccountsCard" class="card hidden">
+  <div class="row between"><div><h2>Registered Accounts</h2><p class="muted">Manage access to future game rooms. Blocking does not remove a player from a room they have already joined.</p></div><button id="refreshHostAccounts" class="secondary" type="button">REFRESH</button></div>
+  <div class="account-tools"><input id="accountSearch" type="search" placeholder="Search username or email"><span class="pill" id="accountCount">0 ACCOUNTS</span><span class="pill" id="onlineAccountCount">0 ONLINE · 0 OFFLINE</span></div>
+  <div id="hostAccounts" class="members" style="margin-top:12px"></div>
+  <div id="hostAccountsMsg" class="msg"></div>
+ </div>
+ <div id="recentResultsCard" class="card">
+  <div class="row between"><div><h2>Recent Pyramid Results</h2><p class="muted">Saved results from completed rooms.</p></div><button id="refreshResultHistory" class="secondary" type="button">REFRESH</button></div>
+  <div id="resultHistoryList" class="members"><p class="muted">Loading recent results...</p></div>
+  <div id="resultHistoryMsg" class="msg" aria-live="polite"></div>
+ </div>
+ <div id="hallOfFameCard" class="leaderboard-launch-card">
+  <div class="leaderboard-launch-copy"><span class="leaderboard-eyebrow">✦ THE HALL OF LEGENDS ✦</span><h2>Global Leaderboard</h2></div>
+  <button id="openHallOfFame" class="leaderboard-open-btn" type="button"><span>♛</span> OPEN LEADERBOARD <span>↗</span></button>
+ </div>
+ <div id="hallOfFameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="leaderboardTitle">
+  <div class="leaderboard-modal">
+   <div class="leaderboard-modal-top"><div><div class="leaderboard-eyebrow">✦ PYRAMID GAME · GLOBAL RANKINGS ✦</div><h2 id="leaderboardTitle">A-Rank Hall of Fame</h2><p>Reserved for players who have reached the highest tier.</p></div><button id="closeHallOfFame" class="leaderboard-close" type="button" aria-label="Close leaderboard">×</button></div>
+   <div class="leaderboard-stats"><div><strong id="hallOfFameCount">0</strong><span>LEGENDARY ACHIEVEMENTS</span></div><div><strong> A </strong><span>HIGHEST TIER</span></div><div><strong>∞</strong><span>GLORY NEVER FADES</span></div></div>
+   <div class="leaderboard-section-label">THE HALL OF FAME</div><div id="hallOfFame" class="hall-list"></div>
+   <div id="hallOfFameMsg" class="msg"></div>
+   <div id="hostHallTools" class="actions hidden"><button id="clearHallOfFame" class="danger" type="button">CLEAR ALL RECORDS</button></div>
+   
+  </div>
+ </div>
+</section>
+
+<section id="room" class="hidden">
+ <div class="card">
+  <div class="row between"><div><div class="pill" id="roomStatus">ROOM</div><h1 id="roomTitle">Room</h1><p class="muted">Share this code with players you want to invite.</p></div><div class="pill" id="roomCode">CODE</div></div>
+  <div class="stats"><div class="stat"><b id="memberCount">0</b><span>MEMBERS</span></div><div class="stat"><b id="voteCount">0</b><span>BALLOTS SUBMITTED</span></div><div class="stat"><b id="voteRule">CODE</b><span>ROOM CODE</span></div></div>
+  <div class="actions"><button id="backLobby" class="secondary hidden" type="button">LOBBY</button><button id="viewResultsButton" class="secondary hidden" type="button">VIEW PYRAMID RESULTS</button><button id="openRoomChat" class="secondary chat-launch" type="button" title="Open room group chat" aria-label="Open room group chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>GROUP CHAT<span id="chatUnreadBadge" class="chat-unread-badge hidden" aria-label="Unread messages">0</span></button><button id="openPrivateMessages" class="secondary chat-launch" type="button" title="Open private messages">PRIVATE MESSAGES<span id="privateUnreadBadge" class="chat-unread-badge hidden" aria-label="Unread private messages">0</span></button><button id="playerLeaveRoom" class="secondary hidden" type="button">LEAVE ROOM</button><button id="leaveRoom" class="danger hidden" type="button">CLOSE ROOM</button></div>
+ </div>
+ <div class="card"><div class="row between"><div><h2>Players in this room</h2></div><span class="pill" id="hostBadge">PLAYER</span></div><div id="memberList" class="members"></div></div>
+ <div id="hostControls" class="card hidden">
+  <h2>Host control center</h2><p class="muted">Start voting, close voting, and publish the pyramid results.</p>
+  <div class="room-policy"><div><b>LOCK ROOM ACCESS</b><small id="roomLockText">Anyone with the room code can join.</small></div><button id="toggleRoomLock" class="secondary" type="button">LOCK ROOM</button></div>
+  <div class="room-policy"><div><b>ALLOW PLAYERS TO LEAVE</b><small id="leavePermissionText">Players need host permission before leaving.</small></div><button id="toggleLeavePermission" class="secondary" type="button">ALLOW: OFF</button></div><div><label class="field">GAME STATUS</label><p id="hostMsg" class="help">Ready to begin.</p></div>
+  <div class="actions"><button id="beginGame">BEGIN GAME</button><button id="closeVoting" class="secondary">CLOSE VOTING</button><button id="reveal" class="secondary">SHOW RESULTS</button><button id="resetRound" class="danger">DELETE RESULTS</button></div>
+ </div>
+</section>
+<div id="voteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="voteModalTitle"><div class="success-modal voting-modal"><div class="modal-kicker">✦ LIVE VOTING ✦</div><h2 id="voteModalTitle">Cast Your Votes</h2><div id="votingClock" class="voting-clock hidden"><span class="clock-label">TIME REMAINING</span><strong id="timerCountdown">00:00</strong></div><div class="card" id="voteCard"><p class="muted" id="voteInstruction">Select your players before the timer ends.</p><div id="voteOptions" class="votegrid"></div><div class="actions"><button id="submitVotes" type="button">SUBMIT VOTES</button></div><div id="voteMsg" class="msg"></div></div></div></div>
+<div id="beginGameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="beginGameTitle"><div class="success-modal"><div class="modal-kicker">✦ PYRAMID GAME SETUP ✦</div><div class="success-icon"><img class="pyramid-app-icon" src="https://play-lh.googleusercontent.com/8Yc9OyKkJjWeyHtdPopfy4ALtUUu8XVqcilAsj6j4Bhy2kHTM2hX5Pg2kofdkhXzdYyKSI2bPHwZs36GFJli=w240-h480" alt="Pyramid app icon"></div><h2 id="beginGameTitle">Begin the Game</h2><p>Set the same voting allowance and countdown for every player.</p><label class="field" for="beginVoteLimit">VOTES PER PLAYER</label><input id="beginVoteLimit" type="number" min="1" max="20" value="2"><label class="field">VOTING TIMER</label><div class="setup-duration"><div><label for="timerMinutes">MINUTES</label><input id="timerMinutes" type="number" min="0" max="60" value="1"></div><div><label for="timerSeconds">SECONDS</label><input id="timerSeconds" type="number" min="0" max="59" value="30"></div></div><p class="help" id="timerPreview">Total time: 01:30</p><p class="help">Voting closes automatically when the timer reaches zero.</p><button id="confirmBeginGame" type="button">CONFIRM & OPEN VOTING</button><button id="cancelBeginGame" class="secondary" type="button" style="margin-top:9px">CANCEL</button></div></div>
+<div id="startCountdownModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="startCountdownTitle"><div class="success-modal"><div class="modal-kicker">✦ GET READY ✦</div><div class="success-icon"><img class="pyramid-app-icon" src="https://play-lh.googleusercontent.com/8Yc9OyKkJjWeyHtdPopfy4ALtUUu8XVqcilAsj6j4Bhy2kHTM2hX5Pg2kofdkhXzdYyKSI2bPHwZs36GFJli=w240-h480" alt="Pyramid app icon"></div><h2 id="startCountdownTitle">Voting Starts In</h2><div id="startCountdownNumber" style="font-size:clamp(64px,15vw,92px);font-weight:900;line-height:1.1;color:#f4d28d;font-variant-numeric:tabular-nums">5</div><p>Get ready. Voting will open automatically.</p></div></div>
+
+<div id="roomWelcomeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="success-modal room-welcome-modal"><div class="modal-kicker">✦ ROOM ACCESS GRANTED ✦</div><div class="success-icon"><img class="pyramid-app-icon" src="https://play-lh.googleusercontent.com/8Yc9OyKkJjWeyHtdPopfy4ALtUUu8XVqcilAsj6j4Bhy2kHTM2hX5Pg2kofdkhXzdYyKSI2bPHwZs36GFJli=w240-h480" alt="Pyramid app icon"></div><h2 id="roomWelcomeTitle">Welcome to the Room!</h2><p id="roomWelcomeText">You have successfully entered the room. Get ready to play.</p><button id="closeRoomWelcome" type="button">ENTER ROOM</button></div></div>
+<div id="votingClosedModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="success-modal"><div class="modal-kicker">✦ VOTING SESSION UPDATE ✦</div><div class="success-icon">✓</div><h2>Voting Is Closed</h2><p>The voting period has ended. Your votes are now locked. Please wait for the host to reveal the pyramid results.</p><button id="ackVotingClosed" type="button">RETURN TO ROOM</button></div></div>
+<div id="resultsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resultsTitle"><div class="success-modal pyramid-modal"><div class="modal-kicker">✦ THE FINAL STANDINGS ✦</div><div class="success-icon"><img class="pyramid-app-icon" src="https://play-lh.googleusercontent.com/8Yc9OyKkJjWeyHtdPopfy4ALtUUu8XVqcilAsj6j4Bhy2kHTM2hX5Pg2kofdkhXzdYyKSI2bPHwZs36GFJli=w240-h480" alt="Pyramid app icon"></div><h2 id="resultsTitle">The Pyramid Results</h2><p>Players are displayed inside their rank tier. Equal vote totals share the same rank.</p><div id="pyramid" class="pyramid"></div><button id="closeResults" type="button">RETURN TO ROOM</button></div></div>
+<div id="roomChatModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="roomChatTitle"><div class="success-modal chat-modal"><div class="chat-head"><div><div class="modal-kicker">✦ ROOM MESSAGES ✦</div><h2 id="roomChatTitle">Group Chat</h2><p class="muted" id="chatRoomLabel">Messages for this room</p></div></div><div id="chatFeed" class="chat-feed" aria-live="polite"><p class="muted">No messages yet. Start the conversation.</p></div><p id="chatDisabledNote" class="chat-disabled-note hidden">Group chat is unavailable while voting is active. It will reopen when voting closes.</p><div class="chat-compose"><textarea id="chatInput" maxlength="500" rows="3" placeholder="Write a message..."></textarea><button id="sendChatMessage" type="button">SEND</button></div><p id="chatStatus" class="msg" aria-live="polite"></p><div class="chat-close-row"><button id="closeRoomChat" class="secondary" type="button">CLOSE CHAT</button></div></div></div>
+<div id="privateMessagesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="privateMessagesTitle"><div class="success-modal private-modal"><div class="chat-head"><div><div class="modal-kicker">✦ PRIVATE CONVERSATION ✦</div><h2 id="privateMessagesTitle">Private Messages</h2><p class="muted" id="privateMessagesSubtitle">Only you and the selected player can see this conversation.</p></div></div><div id="privateConversationList" class="chat-feed"><p class="private-empty">Choose a player to start a private conversation.</p></div><div id="privateConversationFeed" class="chat-feed hidden" aria-live="polite"></div><div id="privateCompose" class="chat-compose hidden"><textarea id="privateInput" maxlength="500" rows="3" placeholder="Write a private message..."></textarea><button id="sendPrivateMessage" type="button">SEND</button></div><p id="privateStatus" class="msg" aria-live="polite" style="padding:0 16px 6px"></p><div class="chat-close-row private-chat-actions"><button id="privateBack" class="secondary hidden" type="button">BACK</button><button id="closePrivateMessages" class="secondary" type="button">CLOSE</button></div></div></div>
+<div id="successModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+ <div class="success-modal">
+  <div class="modal-kicker">✦ THE GATES OF THE PYRAMID ✦</div>
+  <div class="success-icon" id="successIcon"><img class="pyramid-app-icon" src="https://play-lh.googleusercontent.com/8Yc9OyKkJjWeyHtdPopfy4ALtUUu8XVqcilAsj6j4Bhy2kHTM2hX5Pg2kofdkhXzdYyKSI2bPHwZs36GFJli=w240-h480" alt="Pyramid app icon"></div>
+  <div class="modal-spark">✧ · ✦ · ✧</div>
+  <h2 id="successTitle">Your journey begins!</h2>
+  <p id="successText">Your account request has been sent. Please wait for the host's confirmation before entering the game.</p>
+  <button id="successOkay" type="button">OKAY</button>
+ </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+</main>
+<footer class="site-footer"><span><img class="pyramid-app-icon" src="https://play-lh.googleusercontent.com/8Yc9OyKkJjWeyHtdPopfy4ALtUUu8XVqcilAsj6j4Bhy2kHTM2hX5Pg2kofdkhXzdYyKSI2bPHwZs36GFJli=w240-h480" alt="Pyramid app icon"> PYRAMID GAME</span><span>·</span><button type="button" class="terms-link" data-open-terms>TERMS &amp; CONDITIONS</button><span>·</span><span>Play fair. Respect every player.</span></footer>
+<div id="termsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="termsTitle"><div class="success-modal terms-modal"><div class="modal-kicker">✦ THE PYRAMID CODE ✦</div><h2 id="termsTitle">Terms and Conditions</h2><p>By creating an account or using Pyramid Game, you agree to the following:</p><ol><li><b>Respect:</b> Treat all players respectfully. Harassment, bullying, threats, and discriminatory behavior are not allowed.</li><li><b>Fair play:</b> Do not manipulate votes, misuse game features, or interfere with another player's experience.</li><li><b>Account responsibility:</b> Keep your password private. You are responsible for activity performed through your account.</li><li><b>Host moderation:</b> The host may approve or reject account requests, remove players from a room, block access to future rooms, or delete accounts when necessary to manage the game.</li><li><b>Privacy:</b> Use only appropriate usernames and avatars. Do not share another player's personal information without permission.</li><li><b>Game data:</b> Account and game information is stored to operate the game. Deleting an account may permanently remove associated information according to the database rules.</li><li><b>Availability:</b> The game may be updated, paused, or reset by the host. Game progress is not guaranteed to be permanent.</li></ol><p>Use Pyramid Game responsibly and follow your school or group rules while playing.</p><div class="terms-actions"><button type="button" class="secondary" id="closeTerms">CLOSE</button><button type="button" id="acceptTermsFromModal">I UNDERSTAND</button></div></div></div>
+<div id="deleteAccountModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteAccountTitle"><div class="success-modal delete-confirm-modal"><div class="modal-kicker">ACCOUNT MANAGEMENT</div><div class="success-icon" aria-hidden="true">!</div><h2 id="deleteAccountTitle">Delete this account?</h2><p id="deleteAccountText">Are you sure you want to permanently delete this account?</p><div class="delete-confirm-actions"><button type="button" id="confirmDeleteAccount" class="danger">YES, DELETE</button><button type="button" id="cancelDeleteAccount" class="secondary">NO, CANCEL</button></div></div></div>
+<div id="noAccountsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="noAccountsTitle"><div class="success-modal empty-modal"><div class="modal-kicker">✦ THE PYRAMID IS WAITING ✦</div><div class="success-icon"><img class="pyramid-app-icon" src="https://play-lh.googleusercontent.com/8Yc9OyKkJjWeyHtdPopfy4ALtUUu8XVqcilAsj6j4Bhy2kHTM2hX5Pg2kofdkhXzdYyKSI2bPHwZs36GFJli=w240-h480" alt="Pyramid app icon"></div><h2 id="noAccountsTitle">No Players Registered Yet</h2><p>There are no player accounts in the game yet. Be the first to create an account and begin building the pyramid.</p><button type="button" id="goCreateAccount">CREATE FIRST ACCOUNT</button><button type="button" class="secondary" id="closeNoAccounts">BACK TO LOGIN</button></div></div>
+<script>
+(()=>{'use strict';
+// This URL matches the Supabase project shown in your screenshot.
+// IMPORTANT: replace the placeholder below with the NEW project's publishable (or anon) key.
+// Do not use a service_role/secret key in a browser HTML file.
+const PYRAMID_ICON_HTML='<img class="pyramid-app-icon" src="https://play-lh.googleusercontent.com/8Yc9OyKkJjWeyHtdPopfy4ALtUUu8XVqcilAsj6j4Bhy2kHTM2hX5Pg2kofdkhXzdYyKSI2bPHwZs36GFJli=w240-h480" alt="Pyramid app icon">';
+const SUPABASE_URL='https://wywafcgrqlawzubrzcbk.supabase.co';
+const SUPABASE_KEY='sb_publishable_9xeIiMuIQPdnDXyNxcaMtA_KrtB_gJv';
+const SUPABASE_CONFIGURED=SUPABASE_URL.startsWith('https://') && SUPABASE_KEY.startsWith('sb_publishable_') && SUPABASE_KEY.trim().length>20;
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let user=null,profile=null,room=null,members=[],myVote=false,channel=null,refreshing=false,expiryTimer=null,successNext='auth',approvalPoll=null;
+let voteSubmissionInFlight=false;
+const show=id=>{['auth','profileSetup','pendingApproval','lobby','room'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='lobby'&&user)loadHallOfFame();};
+function msg(id,t){$(id).textContent=t||''}
+function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2600)}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function avatar(url){return url||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="#30394e"/><circle cx="40" cy="30" r="14" fill="#aab1c4"/><path d="M13 76c2-19 13-28 27-28s25 9 27 28" fill="#aab1c4"/></svg>')}
+$('profileAvatarPreview').src=avatar(null);$('profileName').addEventListener('input',()=>{$('profileAvatarName').textContent=$('profileName').value.trim()||'YOUR NAME';});
+let accountDeletionWatchTimer=null,accountDeletionPopupShown=false;
+function stopAccountDeletionWatch(){if(accountDeletionWatchTimer){clearInterval(accountDeletionWatchTimer);accountDeletionWatchTimer=null;}}
+function startAccountDeletionWatch(){stopAccountDeletionWatch();accountDeletionPopupShown=false;if(!user?.id||profile?.is_host)return;const watchedId=user.id;const check=async()=>{if(accountDeletionPopupShown||!user||user.id!==watchedId)return;try{const {data,error}=await db.from('pg_profiles').select('id').eq('id',watchedId).maybeSingle();if(error){if(/jwt|token|session|not authenticated|invalid/i.test(error.message||'')){await notifyAccountDeleted();}return;}if(!data)await notifyAccountDeleted();}catch(e){if(/jwt|token|session|not authenticated|invalid/i.test(String(e?.message||e)))await notifyAccountDeleted();}};accountDeletionWatchTimer=setInterval(check,1800);}
+async function notifyAccountDeleted(){if(accountDeletionPopupShown)return;accountDeletionPopupShown=true;stopAccountDeletionWatch();try{await stopPlayerPresence();}catch(_){}if(expiryTimer)clearInterval(expiryTimer);expiryTimer=null;if(countdownTimer)clearInterval(countdownTimer);countdownTimer=null;if(countdownTimer)clearInterval(countdownTimer);countdownTimer=null;if(channel){try{await db.removeChannel(channel);}catch(_){}channel=null;}roomId=null;showSuccessPopup('The host has permanently deleted your account. You can no longer access the game with this account. Press the button below to return to the login screen.','auth','deleted');}
+async function loadProfile(){const {data:{user:u},error}=await db.auth.getUser();if(error||!u)throw new Error('Please log in again.');user=u;const r=await db.from('pg_profiles').select('*').eq('id',u.id).single();if(r.error)throw r.error;profile=r.data;startPlayerPresence();$('sessionTag').textContent=profile.username||'PLAYER';$('hello').textContent='Welcome, '+(profile.username||'Player');$('myAvatar').src=avatar(profile.avatar_url);$('myAvatarName').textContent=profile.username||'PLAYER';$('createBox').classList.toggle('hidden',!profile.is_host);$('joinBox').classList.toggle('hidden',!!profile.is_host);$('pendingAccountsCard').classList.toggle('hidden',!profile.is_host);$('hostAccountsCard').classList.toggle('hidden',!profile.is_host);if(profile.is_host){$('hello').textContent='Host Dashboard';$('lobbyRolePill').textContent='HOST CONTROL';}else{$('lobbyRolePill').textContent='PLAYER LOBBY';}}
+function showSuccessPopup(message,nextView,kind='pending'){const approved=kind==='approved',welcome=kind==='welcome',rejected=kind==='rejected',deleted=kind==='deleted';$('successModal').classList.toggle('approved-modal',approved||welcome);$('successModal').classList.toggle('rejected-modal',rejected||deleted);$('successTitle').textContent=deleted?'ACCOUNT DELETED':approved?'YOU ARE APPROVED!':welcome?'WELCOME TO PYRAMID GAME!':rejected?'APPLICATION NOT APPROVED':'Your journey begins!';$('successText').textContent=message;$('successIcon').innerHTML=(rejected||deleted)?'✕':(approved||welcome)?'♛':PYRAMID_ICON_HTML;$('successOkay').textContent=(rejected||deleted)?'BACK TO LOGIN':(approved||welcome)?"LET'S PLAY!":'OKAY';successNext=nextView;$('successModal').classList.remove('hidden');playUiSound((rejected||deleted)?'error':approved?'approval':'open')}
+function usernameEmail(name){
+ const normalized=name.trim().toLowerCase().replace(/\s+/g,'.');
+ // The pre-created host account uses host@pyramid.local internally,
+ // while the host signs in with the visible username "waway".
+ return normalized==='waway'?'host@pyramid.local':normalized+'@pyramid.local';
+}
+function validName(name){return name.length>=3&&name.length<=24&&/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(name)}
+async function signup(){msg('authMsg','');if(!SUPABASE_CONFIGURED){msg('authMsg','Supabase is not configured.');return}try{const name=$('suName').value.trim(),password=$('suPass').value;if(!$('acceptTerms').checked)throw Error('Please agree to the Terms and Conditions before creating an account.');if(!validName(name))throw Error('Use 3–24 letters only. You may include single spaces between words. Numbers and special characters are not accepted.');if(password.length<8)throw Error('Password must contain at least 8 characters.');const {data,error}=await db.auth.signUp({email:usernameEmail(name),password,options:{data:{username:name}}});if(error)throw error;if(!data.session||!data.user){msg('authMsg','Account created, but Supabase did not provide a temporary session. Turn OFF email confirmations in Supabase Auth settings so the player can wait for approval on this device.');return;}user=data.user;const prof=await db.from('pg_profiles').update({username:name,profile_complete:true}).eq('id',user.id);if(prof.error)throw prof.error;localStorage.setItem('pyramidRememberSession','yes');$('suPass').value='';$('signupPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('liName').value=name;$('pendingStatusText').textContent='Request received for '+name+'. Waiting for the host...';show('pendingApproval');startApprovalWatch();}catch(e){msg('authMsg',e.message)}}
+let approvalPollTimer=null,approvalRealtimeChannel=null,approvalNotificationShown=false;function stopApprovalWatch(){if(approvalPollTimer){clearInterval(approvalPollTimer);approvalPollTimer=null;}if(approvalRealtimeChannel){db.removeChannel(approvalRealtimeChannel);approvalRealtimeChannel=null;}}function startApprovalWatch(){stopApprovalWatch();approvalNotificationShown=false;const watchedUserId=user?.id;if(!watchedUserId)return;approvalRealtimeChannel=db.channel('player-approval-'+watchedUserId).on('postgres_changes',{event:'UPDATE',schema:'public',table:'pg_profiles',filter:'id=eq.'+watchedUserId},payload=>{if(payload?.new?.approval_status==='approved'||payload?.new?.approval_status==='rejected')checkPlayerApproval();}).subscribe();checkPlayerApproval();approvalPollTimer=setInterval(checkPlayerApproval,1000);}async function checkPlayerApproval(){if(!user||approvalNotificationShown||$('pendingApproval').classList.contains('hidden'))return;try{const watchedUserId=user.id;const {data,error}=await db.from('pg_profiles').select('approval_status,is_host').eq('id',watchedUserId).single();if(error)throw error;if(data?.approval_status==='approved'){approvalNotificationShown=true;stopApprovalWatch();$('pendingStatusText').textContent='APPROVED — the gates are open!';$('liName').value=$('suName').value.trim()||$('liName').value||'Player';$('liPass').value='';playUiSound('approval');showSuccessPopup('YOUR ACCOUNT IS APPROVED! The host has opened the gates. You can now log in with your name and password to play.','auth','approved');}else if(data?.approval_status==='rejected'){approvalNotificationShown=true;stopApprovalWatch();$('pendingStatusText').textContent='Your request was not approved.';showSuccessPopup('Your account request was not approved. Please contact the host if you believe this was a mistake.','auth','rejected');}}catch(e){$('pendingStatusText').textContent='Waiting for the host...';}}
+async function finishProfile(){msg('profileMsg','');try{const file=$('profileAvatar').files[0];let url=profile.avatar_url||null;if(file){if(file.size>2*1024*1024)throw Error('Avatar must be 2 MB or smaller.');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Use JPG, PNG, or WEBP for your avatar.');const path=user.id+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'');const up=await db.storage.from('pg-avatars').upload(path,file,{upsert:true,contentType:file.type});if(up.error)throw up.error;url=db.storage.from('pg-avatars').getPublicUrl(path).data.publicUrl;}const upd=await db.from('pg_profiles').update({avatar_url:url,profile_complete:true}).eq('id',user.id);if(upd.error)throw upd.error;await loadProfile();show('lobby');if(profile.is_host){loadPendingAccounts();loadHostAccounts();loadHallOfFame();loadResultHistory();}}catch(e){msg('profileMsg',e.message)}}
+async function saveAvatar(){const btn=$('saveAvatar'),status=$('avatarSaveStatus');try{const file=$('avatarChange').files[0];if(!file)throw Error('Choose an image first.');if(file.size>2*1024*1024)throw Error('Avatar must be 2 MB or smaller.');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Use JPG, PNG, or WEBP.');btn.disabled=true;btn.classList.add('saving');btn.textContent='SAVING YOUR EMBLEM...';status.textContent='Saving your avatar...';const path=user.id+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'');const up=await db.storage.from('pg-avatars').upload(path,file,{upsert:true,contentType:file.type});if(up.error)throw up.error;const url=db.storage.from('pg-avatars').getPublicUrl(path).data.publicUrl;const upd=await db.from('pg_profiles').update({avatar_url:url}).eq('id',user.id);if(upd.error){await db.storage.from('pg-avatars').remove([path]);throw upd.error;}profile.avatar_url=url;$('myAvatar').src=url+'?v='+Date.now();$('avatarChange').value='';status.textContent='Avatar saved successfully!';playUiSound('success');toast('Your new avatar is ready!');}catch(e){status.textContent='';playUiSound('error');toast(e.message)}finally{btn.disabled=false;btn.classList.remove('saving');btn.textContent='SAVE AVATAR'}}
+async function deleteAvatar(){const status=$('avatarSaveStatus');try{const oldUrl=profile?.avatar_url;if(!oldUrl){toast('You are already using the default avatar.');return;}if(!confirm('Delete your current avatar and restore the default avatar?'))return;const upd=await db.from('pg_profiles').update({avatar_url:null}).eq('id',user.id);if(upd.error)throw upd.error;profile.avatar_url=null;$('myAvatar').src=avatar(null);$('avatarChange').value='';if(oldUrl.includes('/storage/v1/object/public/pg-avatars/')){const encoded=oldUrl.split('/storage/v1/object/public/pg-avatars/')[1].split('?')[0];const path=decodeURIComponent(encoded);const removed=await db.storage.from('pg-avatars').remove([path]);if(removed.error)status.textContent='Avatar removed from profile; old image file could not be cleaned up.';else status.textContent='Default avatar restored.';}else status.textContent='Default avatar restored.';playUiSound('success');toast('Avatar removed.');}catch(e){playUiSound('error');toast('Could not remove avatar: '+e.message)}}
+function previewAvatarInput(inputId,imgId){$(inputId).addEventListener('click',()=>playUiSound('open'));$(inputId).addEventListener('change',()=>{const file=$(inputId).files?.[0];if(!file)return;if(file.size>2*1024*1024){playUiSound('error');toast('Avatar must be 2 MB or smaller.');$(inputId).value='';return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)){playUiSound('error');toast('Use JPG, PNG, or WEBP.');$(inputId).value='';return;}const reader=new FileReader();reader.onload=()=>{$(imgId).src=reader.result;playUiSound('success');};reader.readAsDataURL(file);});}
+
+async function login(){msg('authMsg','');if(!SUPABASE_CONFIGURED){msg('authMsg','Supabase is not configured. Add the new project URL and publishable key near the top of this HTML file.');return}try{const name=$('liName').value.trim(),password=$('liPass').value;if(!validName(name))throw Error('Enter the name you used when signing up.');if(!password)throw Error('Please enter your password.');if(password.length<8)throw Error('Your password must contain at least 8 characters.');const {error}=await db.auth.signInWithPassword({email:usernameEmail(name),password});if(error){try{const check=await db.from('pg_profiles').select('id',{count:'exact',head:true});if(!check.error&&check.count===0){$('noAccountsModal').classList.remove('hidden');return;}}catch(_){}throw error;}if($('rememberMe').checked)localStorage.setItem('pyramidRememberSession','yes');else localStorage.removeItem('pyramidRememberSession');await loadProfile();if(profile.approval_status==='approved'&&!profile.is_host)startAccountDeletionWatch();if(profile.approval_status!=='approved'&&!profile.is_host){await db.auth.signOut();user=null;localStorage.removeItem('pyramidRememberSession');msg('authMsg',profile.approval_status==='rejected'?'Your account request was not approved. Please contact the host.':'Your account is waiting for host approval. Please try again after the host approves it.');return;}if($('rememberMe').checked)localStorage.setItem('pyramidRememberSession','yes');const restored=await restoreActiveRoom();if(restored)return;show('lobby');if(profile.is_host){loadPendingAccounts();loadHostAccounts();loadHallOfFame();loadResultHistory();}else{loadResultHistory();const welcomeKey='pyramidApprovalWelcome:'+user.id;if(!localStorage.getItem(welcomeKey)){localStorage.setItem(welcomeKey,'shown');showSuccessPopup('Your login was successful. Get ready to enter the game and begin your Pyramid adventure!','lobby','welcome');}}}catch(e){const raw=String(e?.message||'');msg('authMsg',/invalid login credentials|invalid email or password/i.test(raw)?'Incorrect name or password. Please check your details and try again.':raw||'Unable to log in. Please try again.')}}
+async function loadPendingAccounts(){if(!profile?.is_host)return;msg('approvalMsg','Loading pending accounts...');try{const {data,error}=await db.rpc('pg_host_list_pending_accounts');if(error)throw error;const box=$('pendingAccounts');box.innerHTML='';(data||[]).forEach(a=>{const el=document.createElement('div');el.className='player';el.innerHTML='<div class="grow"><b>'+safe(a.username||'Unnamed player')+'</b><small>WAITING FOR APPROVAL</small></div><button data-approve="'+safe(a.user_id)+'">APPROVE</button><button class="danger" data-reject="'+safe(a.user_id)+'">REJECT</button>';box.append(el)});if(!data||!data.length)box.innerHTML='<p class="muted">No accounts are waiting for approval.</p>';box.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>setAccountStatus(b.dataset.approve,'approved'));box.querySelectorAll('[data-reject]').forEach(b=>b.onclick=()=>setAccountStatus(b.dataset.reject,'rejected'));msg('approvalMsg','');}catch(e){msg('approvalMsg','Approval setup is not installed yet: '+e.message)}}
+async function setAccountStatus(id,status){try{const {error}=await db.rpc('pg_host_set_account_status',{p_target_user_id:id,p_status:status});if(error)throw error;if(status==='rejected'){toast('Account rejected. Removing account...');await Promise.all([loadPendingAccounts(),loadHostAccounts()]);setTimeout(async()=>{try{const del=await db.rpc('pg_host_delete_account',{p_target_id:id});if(del.error)throw del.error;await Promise.all([loadPendingAccounts(),loadHostAccounts()]);toast('Rejected account permanently deleted.');}catch(e){msg('approvalMsg','Account was rejected, but automatic deletion failed: '+e.message+'. Confirm pg_host_delete_account is installed.');}},5000);return;}await Promise.all([loadPendingAccounts(),loadHostAccounts()]);}catch(e){msg('approvalMsg',e.message)}}
+
+// Host-only global account directory. The Supabase RPC enforces host authorization.
+let hostAccountsCache=[];
+// Realtime presence: signed-in players are online while their browser session is connected.
+let presenceChannel=null,onlinePlayerIds=new Set();
+async function startPlayerPresence(){if(!user?.id)return;if(presenceChannel){await db.removeChannel(presenceChannel);presenceChannel=null;}presenceChannel=db.channel('pyramid-online-players',{config:{presence:{key:user.id}}});presenceChannel.on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();onlinePlayerIds=new Set(Object.keys(state));if(profile?.is_host)renderHostAccounts();}).subscribe(async status=>{if(status==='SUBSCRIBED'){await presenceChannel.track({user_id:user.id,username:profile?.username||'Player',online_at:new Date().toISOString()});}});}
+async function stopPlayerPresence(){if(presenceChannel){try{await presenceChannel.untrack();await db.removeChannel(presenceChannel);}catch(_){}presenceChannel=null;}onlinePlayerIds.delete(user?.id);}
+function renderHostAccounts(){
+ const box=$('hostAccounts'),query=($('accountSearch').value||'').trim().toLowerCase();
+ const rows=hostAccountsCache.filter(a=>(a.username||'').toLowerCase().includes(query)||(a.email||'').toLowerCase().includes(query));
+ box.innerHTML='';
+ $('accountCount').textContent=hostAccountsCache.length+' ACCOUNT'+(hostAccountsCache.length===1?'':'S');
+ if(!rows.length){box.innerHTML='<p class="muted">'+(hostAccountsCache.length?'No matching accounts.':'No registered accounts found.')+'</p>';return;}
+ const onlineCount=rows.filter(a=>onlinePlayerIds.has(a.user_id)).length;
+ $('onlineAccountCount').textContent=onlineCount+' ONLINE · '+(rows.length-onlineCount)+' OFFLINE';
+ rows.forEach(a=>{
+  const el=document.createElement('div');el.className='player';
+  const blocked=!!a.is_blocked,isSelf=a.user_id===user.id,isHost=!!a.is_host,isOnline=onlinePlayerIds.has(a.user_id);
+  const status=(blocked?'<span class="account-status blocked">BLOCKED</span>':'<span class="account-status active">ACTIVE</span>')+' · '+(isOnline?'<span style="color:var(--green)">● ONLINE</span>':'<span class="account-status">● OFFLINE</span>');
+  const controls=(isSelf||isHost)
+   ?'<span class="pill">'+(isSelf?'YOU · HOST':'HOST')+'</span>'
+   :'<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">'
+    +'<button type="button" class="'+(blocked?'secondary':'danger')+'" data-account-toggle="'+safe(a.user_id)+'" data-blocked="'+String(blocked)+'">'+(blocked?'UNBLOCK':'BLOCK')+'</button>'
+    +'<button type="button" class="danger" data-account-delete="'+safe(a.user_id)+'" data-account-name="'+safe(a.username||'this player')+'">DELETE</button>'
+    +'</div>';
+  const profileImage=avatar(a.avatar_url);
+  el.innerHTML='<img class="avatar" src="'+safe(profileImage)+'" alt="'+safe(a.username||'Player')+' avatar" loading="lazy"><div class="grow"><b>'+safe(a.username||'Unnamed player')+'</b><small>'+safe(a.email||'No email available')+' · '+status+'</small></div>'+controls;
+  box.append(el);
+ });
+ box.querySelectorAll('[data-account-toggle]').forEach(btn=>btn.onclick=()=>setGlobalAccountBlock(btn.dataset.accountToggle,btn.dataset.blocked!=='true'));
+ box.querySelectorAll('[data-account-delete]').forEach(btn=>btn.onclick=()=>deleteGlobalAccount(btn.dataset.accountDelete,btn.dataset.accountName));
+}
+async function loadHostAccounts(){
+ if(!profile?.is_host)return;
+ msg('hostAccountsMsg','Loading registered accounts...');
+ try{
+  const {data,error}=await db.rpc('pg_host_list_accounts');if(error)throw error;
+  hostAccountsCache=data||[];
+  // Load avatar URLs from player profiles so every registered account shows its saved picture.
+  const ids=hostAccountsCache.map(a=>a.user_id).filter(Boolean);
+  if(ids.length){
+   const pics=await db.from('pg_profiles').select('id,avatar_url').in('id',ids);
+   if(!pics.error){const avatarById=new Map((pics.data||[]).map(p=>[p.id,p.avatar_url]));hostAccountsCache=hostAccountsCache.map(a=>({...a,avatar_url:a.avatar_url||avatarById.get(a.user_id)||null}));}
+  }
+  renderHostAccounts();msg('hostAccountsMsg','');
+ }catch(e){msg('hostAccountsMsg','Could not load accounts: '+e.message+' · Run the host-blocking SQL migration first.')}
+}
+async function setGlobalAccountBlock(id,blocked){
+ const promptText=blocked?'Block this account from joining future rooms? They will remain in any room they have already joined.':'Unblock this account and allow it to join rooms again?';
+ if(!confirm(promptText))return;
+ try{
+  const {error}=await db.rpc('pg_host_set_account_block',{p_target_id:id,p_blocked:blocked,p_reason:blocked?'Blocked by host':null});
+  if(error)throw error;
+  toast(blocked?'Account blocked from future rooms.':'Account unblocked.');
+  await loadHostAccounts();
+ }catch(e){msg('hostAccountsMsg','Could not update account: '+e.message)}
+}
+let accountPendingDeletion=null;
+function deleteGlobalAccount(id,accountName){
+ if(!profile?.is_host)return;
+ accountPendingDeletion={id,accountName:accountName||'this player'};
+ $('deleteAccountText').textContent='Are you sure you want to permanently delete '+accountPendingDeletion.accountName+'? This removes the account login and profile.';
+ $('deleteAccountModal').classList.remove('hidden');
+ playUiSound('open');
+}
+async function confirmGlobalAccountDeletion(){
+ if(!profile?.is_host||!accountPendingDeletion)return;
+ const target=accountPendingDeletion;
+ $('confirmDeleteAccount').disabled=true;
+ $('confirmDeleteAccount').textContent='DELETING...';
+ msg('hostAccountsMsg','Deleting account...');
+ try{
+  const {error}=await db.rpc('pg_host_delete_account',{p_target_id:target.id});
+  if(error)throw error;
+  $('deleteAccountModal').classList.add('hidden');
+  accountPendingDeletion=null;
+  toast('Account permanently deleted.');
+  playUiSound('success');
+  await Promise.all([loadHostAccounts(),loadPendingAccounts()]);
+ }catch(e){msg('hostAccountsMsg','Could not delete account: '+e.message);playUiSound('error');}
+ finally{$('confirmDeleteAccount').disabled=false;$('confirmDeleteAccount').textContent='YES, DELETE';}
+}
+function setupPasswordToggle(buttonId,inputId){
+ const button=$(buttonId),field=$(inputId);
+ const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+ const eyeOff='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15.8 15.8 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.8 10.8 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+ const render=()=>{
+   const visible=field.type==='text';
+   // Icon describes the current field state: crossed eye when hidden, open eye when visible.
+   button.innerHTML=visible?eye:eyeOff;
+   button.setAttribute('aria-label',visible?'Hide password':'Show password');
+   button.title=visible?'Hide password':'Show password';
+   button.setAttribute('aria-pressed',String(visible));
+ };
+ render();
+ button.addEventListener('click',()=>{
+   field.type=field.type==='password'?'text':'password';
+   render();
+ });
+}
+setupPasswordToggle('toggleLoginPassword','liPass');setupPasswordToggle('toggleSignupPassword','suPass');
+const ACTIVE_ROOM_KEY='pyramidActiveRoomId';
+async function createRoom(){msg('lobbyMsg','');try{const name=$('roomName').value.trim()||'Pyramid Room';const {data,error}=await db.rpc('pg_create_room',{p_name:name,p_vote_limit:1});if(error)throw error;await enterRoom(data);}catch(e){msg('lobbyMsg',e.message)}}
+async function joinRoom(){msg('lobbyMsg','');try{const code=$('joinCode').value.trim().toUpperCase();if(!code)throw Error('Enter a room code.');const {data,error}=await db.rpc('pg_join_room',{p_code:code});if(error)throw error;await enterRoom(data);}catch(e){msg('lobbyMsg',e.message)}}
+async function enterRoom(id){roomId=id;localStorage.setItem(ACTIVE_ROOM_KEY,id);localStorage.setItem('pyramidRememberSession','yes');await refreshRoom();if(!room)return;show('room');subscribe();const isRoomHost=room.host_id===user?.id;const welcomeCard=$('roomWelcomeModal').querySelector('.room-welcome-modal');welcomeCard.classList.toggle('host-welcome-modal',isRoomHost);const kicker=welcomeCard.querySelector('.modal-kicker');const icon=welcomeCard.querySelector('.success-icon');const action=$('closeRoomWelcome');if(isRoomHost){kicker.textContent='✦ HOST CONTROL ACTIVATED ✦';icon.textContent='♛';$('roomWelcomeTitle').textContent='Welcome, '+(profile?.username||'Host')+'!';$('roomWelcomeText').textContent='You are the host of '+room.name+'. Manage your players, set the voting timer and vote limit, and begin the game when everyone is ready.';action.textContent='OPEN HOST ROOM';}else{kicker.textContent='✦ ROOM ACCESS GRANTED ✦';icon.innerHTML=PYRAMID_ICON_HTML;$('roomWelcomeTitle').textContent='Welcome, '+(profile?.username||'Player')+'!';$('roomWelcomeText').textContent='You are now inside '+room.name+'. Check the room leaderboard and wait for the host to begin.';action.textContent='ENTER ROOM';}$('roomWelcomeModal').classList.remove('hidden');playUiSound('open')}
+let roomId=null;
+let countdownTimer=null,lastTickSecond=null,timerCloseInFlight=false,serverClockOffsetMs=0;let startCountdownInterval=null,startCountdownInProgress=false;let refreshAgain=false;
+async function clearActiveRoom(message){clearChatUnread();$('privateMessagesModal').classList.add('hidden');activePrivateUserId=null;setPrivateUnreadTotal(0);voteSubmissionInFlight=false;if(startCountdownInterval)clearInterval(startCountdownInterval);startCountdownInterval=null;startCountdownInProgress=false;const oldChannel=channel;channel=null;if(expiryTimer)clearInterval(expiryTimer);expiryTimer=null;if(countdownTimer)clearInterval(countdownTimer);countdownTimer=null;if(oldChannel){try{await db.removeChannel(oldChannel)}catch(_){}}roomId=null;room=null;members=[];myVote=false;localStorage.removeItem(ACTIVE_ROOM_KEY);show('lobby');if(message)toast(message)}
+async function restoreActiveRoom(){let saved=localStorage.getItem(ACTIVE_ROOM_KEY);try{if(!saved){const {data,error}=await db.from('pg_room_members').select('room_id').eq('user_id',user.id).eq('status','active').order('joined_at',{ascending:false}).limit(1).maybeSingle();if(error)throw error;saved=data?.room_id||null;}if(!saved)return false;const [r,m]=await Promise.all([db.from('pg_rooms').select('*').eq('id',saved).maybeSingle(),db.from('pg_room_members').select('user_id,status').eq('room_id',saved).eq('user_id',user.id).eq('status','active').maybeSingle()]);if(r.error)throw r.error;if(m.error)throw m.error;if(!r.data||!m.data){await clearActiveRoom('Your previous room is no longer available.');return false;}localStorage.setItem(ACTIVE_ROOM_KEY,saved);roomId=saved;await refreshRoom();if(!room)return false;show('room');subscribe();toast('You have been returned to your active room.');return true;}catch(e){await clearActiveRoom('Could not restore your previous room. '+e.message);return false}}
+async function refreshRoom(){if(!roomId)return;if(refreshing){refreshAgain=true;return;}refreshing=true;let closedMessage='';try{const [r,m,v]=await Promise.all([db.from('pg_rooms').select('*').eq('id',roomId).maybeSingle(),db.from('pg_room_members').select('user_id,role,status,joined_at,pg_profiles(id,username,avatar_url,is_host)').eq('room_id',roomId).eq('status','active'),db.from('pg_votes').select('voter_id').eq('room_id',roomId)]);if(r.error)throw r.error;if(m.error)throw m.error;if(v.error)throw v.error;if(!r.data){closedMessage='The host has closed this room. You have been returned to the lobby.';return;}const previousRoom=room;const wasVotingOpen=previousRoom?.voting_open===true;const resultsJustRevealed=!!previousRoom&&!previousRoom.results_revealed&&r.data.results_revealed===true;const votingJustClosed=wasVotingOpen&&!r.data.voting_open&&!r.data.results_revealed;room=r.data;updateSharedStartCountdown();if(votingJustClosed){$('voteModal').classList.add('hidden');$('votingClosedModal').classList.remove('hidden');playUiSound('success');lastTimerTickAt=-1;timerTickBusyUntil=0;}members=m.data||[];if(!members.some(x=>x.user_id===user.id)){closedMessage='You are no longer a member of this room.';return;}myVote=(v.data||[]).some(x=>x.voter_id===user.id);renderRoom(v.data||[]);if(room.results_revealed&&$('resultsModal').classList.contains('hidden')){const snapshot=await renderPyramid();if(snapshot){$('resultsModal').classList.remove('hidden');if(resultsJustRevealed)playUiSound('open');animatePyramidReveal();}}}catch(e){toast(e.message)}finally{refreshing=false;if(closedMessage)await clearActiveRoom(closedMessage);if(refreshAgain&&roomId){refreshAgain=false;queueMicrotask(()=>refreshRoom());}}}
+function updateVotingClock(){const wrap=$('votingClock'),out=$('timerCountdown');if(!wrap||!out)return;if(!room?.voting_open||!room?.voting_closes_at){wrap.classList.add('hidden');lastTickSecond=null;timerCloseInFlight=false;return;}wrap.classList.remove('hidden');const remaining=Math.max(0,Math.ceil((new Date(room.voting_closes_at).getTime()-(Date.now()+serverClockOffsetMs))/1000));const mins=Math.floor(remaining/60),secs=remaining%60;out.textContent=String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');if(remaining>0&&remaining!==lastTickSecond)playTimerTick();lastTickSecond=remaining;if(remaining===0&&!timerCloseInFlight){timerCloseInFlight=true;db.rpc('pg_close_expired_voting',{p_room_id:roomId}).then(async({error})=>{if(error)throw error;await refreshRoom();if(room?.voting_open)timerCloseInFlight=false;}).catch(e=>{timerCloseInFlight=false;toast('Could not close voting automatically: '+e.message)});}}
+function updateSharedStartCountdown(){if(!room||room.voting_open||room.results_revealed||!room.voting_starts_at){$('startCountdownModal').classList.add('hidden');return;}const startKey=String(room.id||roomId)+'|'+String(room.voting_starts_at);if(sharedStartHandledFor===startKey){$('startCountdownModal').classList.add('hidden');return;}const startMs=new Date(room.voting_starts_at).getTime();if(!Number.isFinite(startMs))return;const remaining=Math.max(0,Math.ceil((startMs-(Date.now()+serverClockOffsetMs))/1000));$('startCountdownNumber').textContent=String(remaining);if(remaining>0){$('roomChatModal').classList.add('hidden');$('privateMessagesModal').classList.add('hidden');$('startCountdownModal').classList.remove('hidden');sharedStartLastSecond=remaining;return;}$('startCountdownModal').classList.add('hidden');if(room.host_id===user?.id&&!startCountdownInProgress&&!sharedStartOpenInFlight){sharedStartHandledFor=startKey;sharedStartOpenInFlight=true;startCountdownInProgress=true;const duration=Math.max(1,Number(room.voting_duration_seconds)||90);db.rpc('pg_host_set_voting_seconds',{p_room_id:roomId,p_open:true,p_seconds:duration}).then(({error})=>{if(error)throw error;timerCloseInFlight=false;lastTickSecond=null;lastTimerTickAt=-1;return refreshRoom();}).catch(e=>{sharedStartHandledFor=null;toast('Could not open voting: '+e.message)}).finally(()=>{sharedStartOpenInFlight=false;startCountdownInProgress=false;});}}
+let sharedStartLastSecond=null,sharedStartOpenInFlight=false,sharedStartHandledFor=null;
+function renderRoom(votes){$('backLobby').classList.add('hidden');$('leaveRoom').classList.toggle('hidden',room.host_id!==user.id);$('leaveRoom').textContent='CLOSE ROOM';$('playerLeaveRoom').classList.toggle('hidden',room.host_id===user.id||room.allow_player_leave!==true);$('toggleLeavePermission').textContent=room.allow_player_leave?'ALLOW: ON':'ALLOW: OFF';$('leavePermissionText').textContent=room.allow_player_leave?'Players may leave this room.':'Players need host permission before leaving.';$('toggleRoomLock').textContent=room.room_locked?'UNLOCK ROOM':'LOCK ROOM';$('roomLockText').textContent=room.room_locked?'Room is locked. New players cannot join.':'Anyone with the room code can join.';$('roomLockText').style.color=room.room_locked?'#f0c879':'';$('roomTitle').textContent=room.name;$('roomCode').textContent=room.code;$('roomStatus').textContent=room.voting_open?'VOTING OPEN':room.results_revealed?'RESULTS REVEALED':'VOTING CLOSED';$('viewResultsButton').classList.toggle('hidden',!room.results_revealed);$('openRoomChat').disabled=!!room.voting_open;$('openRoomChat').title=room.voting_open?'Group chat is disabled during voting':'Open room group chat';if(room.voting_open){$('roomChatModal').classList.add('hidden');$('privateMessagesModal').classList.add('hidden');} $('memberCount').textContent=members.length;$('voteCount').textContent=votes.length;$('voteRule').textContent=room.code||'—';$('hostBadge').textContent=room.host_id===user.id?'HOST':'PLAYER';$('hostControls').classList.toggle('hidden',room.host_id!==user.id);if(room.voting_open&&!room.results_revealed){const voteSession=String(room.id||'room')+'|'+String(room.voting_starts_at||room.voting_closes_at||'active');if($('voteModal').dataset.session!==voteSession){$('voteModal').dataset.session=voteSession;$('voteModal').classList.remove('hidden');}}else{$('voteModal').classList.add('hidden');}const gameHasStarted=!!(room.voting_closes_at||room.results_revealed);$('beginGame').disabled=!!room.voting_open||!!room.results_revealed;$('closeVoting').disabled=!room.voting_open;$('reveal').disabled=!!room.voting_open||!gameHasStarted;$('reveal').textContent=room.results_revealed?'VIEW RESULTS':'SHOW RESULTS';$('reveal').title=gameHasStarted?'Reveal the completed game results':'Begin the game before revealing results';$('resetRound').disabled=!room.results_revealed;$('hostMsg').textContent=votes.length+' of '+members.length+' members have submitted. Current limit: '+room.vote_limit+' vote(s) each.';renderMembers();renderVoteOptions();if($('results'))$('results').classList.toggle('hidden',!room.results_revealed);updateVotingClock();updateSharedStartCountdown();if(room.results_revealed){$('voteModal').classList.add('hidden');$('startCountdownModal').classList.add('hidden');}if(!room.results_revealed){$('resultsModal').classList.add('hidden');$('pyramid').innerHTML='';}}
+function renderMembers(){const box=$('memberList');box.innerHTML='';members.forEach(m=>{const p=m.pg_profiles||{},isHost=room.host_id===user.id&&m.user_id!==user.id;const el=document.createElement('div');el.className='player';el.innerHTML='<img class="avatar" src="'+safe(avatar(p.avatar_url))+'" alt=""><div class="grow"><b>'+safe(p.username||'Player')+'</b><small>'+(m.user_id===room.host_id?'HOST':m.user_id===user.id?'YOU':'MEMBER')+'</small></div>' +(m.user_id!==user.id?'<button class="secondary private-message-btn" type="button" data-message-to="'+m.user_id+'" title="Send private message" aria-label="Send private message">MESSAGE<span class="private-unread-badge hidden" data-private-badge="'+m.user_id+'">0</span></button>':'')+(isHost?'<button class="danger" data-kick="'+m.user_id+'">KICK</button>':'');box.append(el)});box.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>moderate(b.dataset.kick,'remove'));box.querySelectorAll('[data-message-to]').forEach(b=>b.onclick=()=>openPrivateConversation(b.dataset.messageTo));refreshPrivateUnreadCounts().catch(e=>console.warn('Private unread count:',e.message));}
+function renderVoteOptions(){const box=$('voteOptions');box.innerHTML='';$('voteInstruction').textContent='All active members, including the host, can vote. Select exactly '+room.vote_limit+' different players. You cannot vote for yourself.';members.filter(m=>m.user_id!==user.id).forEach(m=>{const p=m.pg_profiles||{},label=document.createElement('label');label.className='voteoption';label.innerHTML='<input type="checkbox" value="'+m.user_id+'"><img class="avatar" src="'+safe(avatar(p.avatar_url))+'" alt=""><span>'+safe(p.username||'Player')+'</span>';box.append(label)});box.querySelectorAll('input').forEach(c=>c.onchange=()=>{const checked=[...box.querySelectorAll('input:checked')];if(checked.length>room.vote_limit){c.checked=false;toast('You can select only '+room.vote_limit+'.')}});const closed=!room.voting_open||myVote||room.results_revealed||voteSubmissionInFlight;box.querySelectorAll('input').forEach(c=>c.disabled=closed);$('submitVotes').disabled=closed;$('submitVotes').textContent=myVote?'VOTE SUBMITTED':voteSubmissionInFlight?'SUBMITTING...':'SUBMIT VOTES';$('voteModalTitle').textContent=myVote?'Vote Submitted':'Cast Your Votes';msg('voteMsg',myVote?'Your ballot has been submitted. You cannot vote again this session.':room.voting_open?'Voting is open.':'Waiting for the host to open voting.')}
+async function submitVotes(){
+ if(voteSubmissionInFlight||myVote||!room?.voting_open||room?.results_revealed)return;
+ const button=$('submitVotes');
+ if(!button)return;
+ const options=$('voteOptions');
+ if(!options)return;
+ const ids=[...options.querySelectorAll('input:checked')].map(x=>x.value);
+ if(ids.length!==Number(room?.vote_limit)){msg('voteMsg','Select exactly '+room.vote_limit+' players.');return;}
+ voteSubmissionInFlight=true;button.disabled=true;button.textContent='SUBMITTING...';
+ options.querySelectorAll('input').forEach(x=>x.disabled=true);
+ try{
+  const result=await db.rpc('pg_cast_vote',{p_room_id:roomId,p_target_ids:ids});
+  if(!result)throw new Error('The voting server returned no response. Please refresh the room.');
+  if(result.error)throw result.error;
+  myVote=true;
+  $('voteModalTitle').textContent='Vote Submitted';
+  button.textContent='VOTE SUBMITTED';
+  msg('voteMsg','Your ballot has been submitted.');
+  await refreshRoom();
+ }catch(e){
+  voteSubmissionInFlight=false;
+  if(room?.voting_open&&!myVote){options.querySelectorAll('input').forEach(x=>x.disabled=false);button.disabled=false;button.textContent='SUBMIT VOTES';}
+  msg('voteMsg',e?.message||'Could not submit your ballot. Please try again.');
+ }
+}
+async function hostCall(fn,args={}){try{const {error}=await db.rpc(fn,args);if(error)throw error;toast('Updated successfully.');await refreshRoom()}catch(e){toast(e.message)}}
+async function moderate(id,action){if(action!=='remove')return;if(!confirm('Remove this member from the current room?'))return;await hostCall('pg_host_moderate_member',{p_room_id:roomId,p_target_id:id,p_action:'remove'})}
+function rankLetter(i){return ['A','B','C','D','F'][Math.min(i,4)]}
+async function renderPyramid(){
+ // Build the standings from the active room roster and every submitted ballot.
+ // This guarantees zero-vote players are included and tied scores share a tier.
+ const {data:ballots,error}=await db.from('pg_votes').select('target_ids').eq('room_id',roomId);
+ if(error){toast('Could not load pyramid votes: '+error.message);return null;}
+ const counts=new Map(members.map(m=>[m.user_id,0]));
+ (ballots||[]).forEach(ballot=>{(Array.isArray(ballot.target_ids)?ballot.target_ids:[]).forEach(id=>{if(counts.has(id))counts.set(id,counts.get(id)+1);});});
+ const scoreValues=[...new Set([...counts.values()].filter(n=>n>0))].sort((a,b)=>b-a);
+ const tiers={A:[],B:[],C:[],D:[],F:[]};
+ members.forEach(m=>{const score=counts.get(m.user_id)||0;const rank=score===0?'F':(['A','B','C','D'][scoreValues.indexOf(score)]||'F');tiers[rank].push({member:m,score});});
+ const root=$('pyramid');root.innerHTML='';
+ const historyPlayers=[];
+ const topRecords=[];
+ ['A','B','C','D','F'].forEach(rank=>{
+  const tier=document.createElement('div');tier.className='tier rank-stage-pending';tier.dataset.rank=rank;
+  const box=document.createElement('div');box.className='tierbox rank-'+rank;
+  const heading=document.createElement('b');heading.textContent=rank+' RANK';box.append(heading);
+  const people=document.createElement('div');people.className='tier-players';
+  tiers[rank].sort((a,b)=>b.score-a.score||(a.member.pg_profiles?.username||'').localeCompare(b.member.pg_profiles?.username||''));
+  tiers[rank].forEach(({member,score})=>{
+   const p=member.pg_profiles||{},username=p.username||'Player',avatarUrl=p.avatar_url||null;
+   historyPlayers.push({user_id:member.user_id,username,avatar_url:avatarUrl,vote_count:score,rank});
+   if(rank==='A')topRecords.push({id:member.user_id,username,avatar_url:avatarUrl});
+   const person=document.createElement('div');person.className='tier-player pyramid-player-card rank-player-'+rank;
+   const img=document.createElement('img');img.className='avatar';img.src=avatar(avatarUrl);img.alt=username+' avatar';
+   const name=document.createElement('strong');name.textContent=username;
+   const count=document.createElement('small');count.textContent=score+' vote'+(score===1?'':'s');
+   person.append(img,name,count);people.append(person);
+  });
+  if(!tiers[rank].length){const empty=document.createElement('small');empty.className='muted';empty.textContent='No players';people.append(empty);}
+  box.append(people);tier.append(box);root.append(tier);
+ });
+ if(!members.length)root.textContent='No active players.';
+ if(topRecords.length&&profile?.is_host){
+  const records=topRecords.map(x=>({room_id:roomId,player_id:x.id,username:x.username,avatar_url:x.avatar_url,vote_count:historyPlayers.find(p=>p.user_id===x.id)?.vote_count||0}));
+  const saved=await db.from('pg_a_rank_hall_of_fame').upsert(records,{onConflict:'room_id,player_id'});
+  if(saved.error)msg('hallOfFameMsg','Pyramid displayed, but A-Rank achievements could not be saved. Run the Hall of Fame SQL migration.');else await loadHallOfFame();
+ }
+ return {players:historyPlayers};
+}
+
+async function loadResultHistory(){
+ const box=$('resultHistoryList');if(!box||!user)return;box.innerHTML='<p class="muted">Loading recent results...</p>';
+ try{
+  const {data,error}=await db.from('pg_room_result_history').select('id,room_id,room_name,room_code,result_data,created_by,created_at').order('created_at',{ascending:false}).limit(30);
+  if(error)throw error;const rows=data||[];box.innerHTML='';
+  if(!rows.length){box.innerHTML='<p class="muted">No saved pyramid results yet.</p>';return;}
+  rows.forEach(row=>{const item=document.createElement('div');item.className='player';const info=document.createElement('div');info.className='grow';const name=document.createElement('b');name.textContent=row.room_name||'Pyramid Room';const meta=document.createElement('small');meta.textContent=(row.room_code?'ROOM CODE: '+row.room_code+' · ':'')+new Date(row.created_at).toLocaleString();info.append(name,meta);const view=document.createElement('button');view.className='secondary';view.type='button';view.textContent='VIEW';view.onclick=()=>showSavedPyramid(row);item.append(info,view);
+   if(profile?.is_host){const del=document.createElement('button');del.className='danger';del.type='button';del.textContent='DELETE';del.onclick=async()=>{if(!confirm('Delete this saved pyramid result?'))return;const d=await db.from('pg_room_result_history').delete().eq('id',row.id);if(d.error){toast(d.error.message);return;}toast('History entry deleted.');loadResultHistory();};item.append(del);}box.append(item);
+  });
+ }catch(e){box.innerHTML='<p class="muted">Could not load result history.</p>';msg('resultHistoryMsg',e.message);}
+}
+function showSavedPyramid(row){
+ const data=row?.result_data||{};const players=Array.isArray(data.players)?data.players:[];if(!players.length){toast('This saved result does not contain a readable player snapshot.');return;}
+$('resultsTitle').textContent=(row.room_name||'Pyramid Room')+' · Saved Results';const root=$('pyramid');root.innerHTML='';const ranks=['A','B','C','D','F'];
+ ranks.forEach(rank=>{const tier=document.createElement('div');tier.className='tier rank-stage-pending';tier.dataset.rank=rank;const box=document.createElement('div');box.className='tierbox rank-'+rank;const heading=document.createElement('b');heading.textContent=rank+' RANK';box.append(heading);const people=document.createElement('div');people.className='tier-players';players.filter(x=>x.rank===rank).forEach(x=>{const person=document.createElement('div');person.className='tier-player pyramid-player-card rank-player-'+x.rank;const img=document.createElement('img');img.className='avatar';img.src=avatar(x.avatar_url);const name=document.createElement('b');name.textContent=x.username||'Player';const count=document.createElement('small');count.textContent=(Number(x.vote_count)||0)+' votes';person.append(img,name,count);people.append(person);});if(!people.children.length){const empty=document.createElement('small');empty.className='muted';empty.textContent='No players';people.append(empty);}box.append(people);tier.append(box);root.append(tier);});$('resultsModal').classList.remove('hidden');playUiSound('open');animatePyramidReveal();
+}
+let pyramidRevealRun=0;
+async function animatePyramidReveal(){
+ const root=$('pyramid');if(!root)return;
+ const tiers=[...root.querySelectorAll('.tier')];if(!tiers.length)return;
+ const run=++pyramidRevealRun;
+ tiers.forEach(t=>{t.classList.remove('rank-stage-revealed');t.classList.add('rank-stage-pending');});
+ const order=['F','D','C','B','A'];
+ for(const rank of order){
+  const tier=tiers.find(t=>t.dataset.rank===rank);if(!tier)continue;
+  await new Promise(resolve=>setTimeout(resolve,420));
+  if(run!==pyramidRevealRun)return;
+  tier.classList.remove('rank-stage-pending');tier.classList.add('rank-stage-revealed');
+  if(rank==='A')playUiSound('success');
+ }
+}
+
+async function loadHallOfFame(){
+ const box=$('hallOfFame');if(!box)return;box.innerHTML='<p class="muted">Loading the Hall of Fame...</p>';
+ try{const {data,error}=await db.from('pg_a_rank_hall_of_fame').select('id,player_id,username,avatar_url,achieved_at,room_id,vote_count').order('achieved_at',{ascending:false});if(error)throw error;const records=data||[];box.innerHTML='';$('hallOfFameCount').textContent=records.length.toLocaleString();
+  if(!records.length){box.innerHTML='<p class="muted">No achievements have been recorded yet. Play, reach Rank A, and make history.</p>';}
+  records.forEach((r,i)=>{const row=document.createElement('div');row.className='hof-row';row.dataset.rank='#'+(i+1);const img=document.createElement('img');img.className='avatar';img.src=avatar(r.avatar_url);img.alt=(r.username||'Player')+' avatar';const info=document.createElement('div');info.className='grow';const name=document.createElement('b');name.textContent=r.username||'Player';const votes=document.createElement('small');votes.textContent=(Number(r.vote_count)||0)+' vote'+(Number(r.vote_count)===1?'':'s');const date=document.createElement('small');date.textContent='A-RANK ACHIEVEMENT · '+new Date(r.achieved_at).toLocaleString();info.append(name,votes,date);row.append(img,info);if(profile?.is_host){const del=document.createElement('button');del.className='danger';del.type='button';del.textContent='DELETE';del.onclick=()=>deleteHallEntry(r.id,r.username);row.append(del);}box.append(row);});
+  $('hostHallTools').classList.toggle('hidden',!profile?.is_host);msg('hallOfFameMsg','');
+ }catch(e){box.innerHTML='';msg('hallOfFameMsg',e.message);$('hostHallTools').classList.add('hidden');}
+}
+async function deleteHallEntry(id,name){if(!profile?.is_host)return;if(!confirm('Delete the A-Rank achievement for '+(name||'this player')+'?'))return;const {error}=await db.from('pg_a_rank_hall_of_fame').delete().eq('id',id);if(error){toast(error.message);return;}toast('A-Rank record deleted.');await loadHallOfFame();}
+async function clearHallOfFame(){if(!profile?.is_host)return;if(!confirm('Permanently clear every A-Rank Hall of Fame record? This will not delete player accounts.'))return;const {error}=await db.from('pg_a_rank_hall_of_fame').delete().not('id','is',null);if(error){toast(error.message);return;}toast('Hall of Fame cleared.');await loadHallOfFame();}
+async function syncServerClock(){try{const {data,error}=await db.rpc('pg_server_time');if(error)throw error;const serverMs=new Date(data).getTime();if(Number.isFinite(serverMs))serverClockOffsetMs=serverMs-Date.now();}catch(e){console.warn('Server clock sync unavailable; using device clock.',e.message)}}
+let chatUnreadCount=0;
+function setChatUnreadCount(count){chatUnreadCount=Math.max(0,Number(count)||0);const badge=$('chatUnreadBadge');if(!badge)return;badge.textContent=chatUnreadCount>99?'99+':String(chatUnreadCount);badge.classList.toggle('hidden',chatUnreadCount===0);$('openRoomChat').setAttribute('aria-label',chatUnreadCount?`Open room group chat, ${chatUnreadCount} unread message${chatUnreadCount===1?'':'s'}`:'Open room group chat');}
+function clearChatUnread(){setChatUnreadCount(0);}
+async function subscribe(){if(channel)await db.removeChannel(channel);try{await refreshPrivateUnreadCounts();}catch(e){console.warn('Private-message unread count:',e.message);}if(expiryTimer)clearInterval(expiryTimer);if(countdownTimer)clearInterval(countdownTimer);await syncServerClock();countdownTimer=setInterval(()=>{updateVotingClock();updateSharedStartCountdown();},250);updateVotingClock();updateSharedStartCountdown();channel=db.channel('pg-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'pg_rooms',filter:'id=eq.'+roomId},async()=>{await refreshRoom();await syncServerClock();}).on('postgres_changes',{event:'*',schema:'public',table:'pg_room_members',filter:'room_id=eq.'+roomId},refreshRoom).on('postgres_changes',{event:'*',schema:'public',table:'pg_votes',filter:'room_id=eq.'+roomId},refreshRoom).on('postgres_changes',{event:'INSERT',schema:'public',table:'pg_room_messages',filter:'room_id=eq.'+roomId},async(payload)=>{const isMine=payload?.new?.sender_id===user?.id;const chatOpen=!$('roomChatModal').classList.contains('hidden');if(!isMine&&!chatOpen){setChatUnreadCount(chatUnreadCount+1);playUiSound('message');}if(chatOpen)await loadRoomChat();}).on('postgres_changes',{event:'INSERT',schema:'public',table:'pg_room_message_reads',filter:'room_id=eq.'+roomId},async()=>{if(!$('roomChatModal').classList.contains('hidden'))await loadRoomChat();}).on('postgres_changes',{event:'*',schema:'public',table:'pg_private_messages',filter:'room_id=eq.'+roomId},async(payload)=>{const row=payload?.new||payload?.old||{};if(row.sender_id===user?.id||row.recipient_id===user?.id){await refreshPrivateUnreadCounts();if(activePrivateUserId&&(row.sender_id===activePrivateUserId||row.recipient_id===activePrivateUserId))await loadPrivateConversation();if(!$('privateMessagesModal').classList.contains('hidden')&&!activePrivateUserId)await loadPrivateConversationList();if(row.recipient_id===user?.id&&!activePrivateUserId)playUiSound('message');}}).subscribe()}
+async function loadRoomChat(){
+ if(!roomId||room?.voting_open)return;
+ const feed=$('chatFeed');msg('chatStatus','');
+ try{
+  const {data:messages,error}=await db.from('pg_room_messages').select('id,message,created_at,sender_id').eq('room_id',roomId).order('created_at',{ascending:true}).limit(150);
+  if(error)throw error;
+  const received=(messages||[]).filter(row=>row.sender_id!==user?.id);
+  if(received.length){
+   const reads=received.map(row=>({room_id:roomId,message_id:row.id,user_id:user.id}));
+   const {error:readError}=await db.from('pg_room_message_reads').upsert(reads,{onConflict:'message_id,user_id',ignoreDuplicates:true});
+   if(readError)console.warn('Could not save chat seen status:',readError.message);
+  }
+  const messageIds=(messages||[]).map(row=>row.id);
+  let readRows=[];
+  if(messageIds.length){const {data,error:readFetchError}=await db.from('pg_room_message_reads').select('message_id,user_id,seen_at').eq('room_id',roomId).in('message_id',messageIds);if(readFetchError)console.warn('Chat seen status lookup:',readFetchError.message);else readRows=data||[];}
+  const ids=[...new Set([...(messages||[]).map(row=>row.sender_id),...readRows.map(row=>row.user_id)].filter(Boolean))];
+  let profileMap={};
+  if(ids.length){const {data:profiles,error:profileError}=await db.from('pg_profiles').select('id,username,avatar_url').in('id',ids);if(profileError)console.warn('Chat profile lookup:',profileError.message);(profiles||[]).forEach(profile=>{profileMap[profile.id]=profile;});}
+  const readsByMessage={};readRows.forEach(r=>(readsByMessage[r.message_id]??=[]).push(r));
+  feed.innerHTML='';
+  if(!messages?.length){feed.innerHTML='<p class="muted">No messages yet. Start the conversation.</p>';return;}
+  messages.forEach(row=>{
+   const p=profileMap[row.sender_id]||{},name=p.username||'Player',line=document.createElement('div');line.className='chat-line'+(row.sender_id===user?.id?' mine':'');
+   const img=document.createElement('img');img.className='avatar';img.src=avatar(p.avatar_url);img.alt=name+' avatar';
+   const bubble=document.createElement('div');bubble.className='chat-bubble';
+   const sender=document.createElement('b');sender.textContent=name;
+   const body=document.createElement('p');body.textContent=row.message;
+   bubble.append(sender,body);
+   if(row.sender_id===user?.id){const seen=(readsByMessage[row.id]||[]).filter(r=>r.user_id!==user.id);if(seen.length){const names=[...new Set(seen.map(r=>profileMap[r.user_id]?.username||'Player'))];const receipt=document.createElement('div');receipt.className='chat-seen';receipt.textContent='Seen by '+names.join(', ');bubble.append(receipt);}else{const receipt=document.createElement('div');receipt.className='chat-seen';receipt.textContent='Sent';bubble.append(receipt);}}
+   line.append(img,bubble);feed.append(line);
+  });
+  feed.scrollTop=feed.scrollHeight;
+ }catch(error){feed.innerHTML='';msg('chatStatus','Could not load chat: '+(error.message||'Unknown error')+'. Run the group chat and message-seen SQL migrations.');}
+}
+async function openRoomChat(){
+ if(!roomId||room?.voting_open){toast('Group chat is disabled while voting is active.');return;}
+ $('chatRoomLabel').textContent=room?.name||'Room messages';msg('chatStatus','');$('roomChatModal').classList.remove('hidden');clearChatUnread();await loadRoomChat();$('chatInput').focus();playUiSound('open');
+}
+async function sendRoomChatMessage(){
+ if(!roomId||room?.voting_open){msg('chatStatus','Chat is unavailable while voting is active.');return;}
+ const message=$('chatInput').value.trim();if(!message)return;
+ $('sendChatMessage').disabled=true;msg('chatStatus','');
+ try{const {error}=await db.from('pg_room_messages').insert({room_id:roomId,sender_id:user.id,message});if(error)throw error;$('chatInput').value='';msg('chatStatus','');await loadRoomChat();}
+ catch(e){msg('chatStatus','Could not send message: '+e.message);}
+ finally{$('sendChatMessage').disabled=!!room?.voting_open;}
+}
+let activePrivateUserId=null,privateUnreadTotal=0;
+function setPrivateUnreadTotal(n){privateUnreadTotal=Math.max(0,Number(n)||0);const b=$('privateUnreadBadge');b.textContent=privateUnreadTotal>99?'99+':String(privateUnreadTotal);b.classList.toggle('hidden',privateUnreadTotal===0);}
+async function refreshPrivateUnreadCounts(){if(!roomId||!user)return;const {data,error}=await db.from('pg_private_messages').select('id,sender_id').eq('room_id',roomId).eq('recipient_id',user.id).is('read_at',null);if(error)throw error;const rows=data||[];setPrivateUnreadTotal(rows.length);const counts={};rows.forEach(r=>counts[r.sender_id]=(counts[r.sender_id]||0)+1);document.querySelectorAll('[data-private-badge]').forEach(b=>{const n=counts[b.dataset.privateBadge]||0;b.textContent=n>99?'99+':String(n);b.classList.toggle('hidden',n===0);});}
+function privateMemberName(id){const m=members.find(x=>x.user_id===id);return m?.pg_profiles?.username||'Player';}
+async function openPrivateMessages(){if(!roomId){toast('Join a room first.');return;}activePrivateUserId=null;$('privateMessagesTitle').textContent='Private Messages';$('privateMessagesSubtitle').textContent='Choose a player to start a private chat.';$('privateConversationList').classList.remove('hidden');$('privateConversationFeed').classList.add('hidden');$('privateCompose').classList.add('hidden');$('privateBack').classList.add('hidden');$('privateMessagesModal').classList.remove('hidden');playUiSound('open');try{await refreshPrivateUnreadCounts();await loadPrivateConversationList();}catch(e){$('privateStatus').textContent='Could not load private messages: '+e.message;}}
+async function loadPrivateConversationList(){const box=$('privateConversationList');box.innerHTML='';$('privateStatus').textContent='';const others=members.filter(m=>m.user_id!==user.id);if(!others.length){box.innerHTML='<p class="private-empty">No other players are in this room yet.</p>';return;}others.forEach(m=>{const p=m.pg_profiles||{},row=document.createElement('div');row.className='player';const img=document.createElement('img');img.className='avatar';img.src=avatar(p.avatar_url);img.alt=(p.username||'Player')+' avatar';const info=document.createElement('div');info.className='grow';const name=document.createElement('b');name.textContent=p.username||'Player';const sub=document.createElement('small');sub.textContent=m.user_id===room.host_id?'HOST':'PLAYER';info.append(name,sub);const badge=document.createElement('span');badge.className='private-unread-badge hidden';badge.dataset.privateBadge=m.user_id;badge.textContent='0';const button=document.createElement('button');button.className='secondary private-message-btn';button.type='button';button.title='Send private message';button.setAttribute('aria-label','Send private message');button.textContent='MESSAGE';button.onclick=()=>openPrivateConversation(m.user_id);button.append(badge);row.append(img,info,button);box.append(row);});}
+async function openPrivateConversation(otherId){
+ if(!roomId||!user){toast('Join a room first.');return;}
+ if(!members.some(m=>m.user_id===otherId&&m.user_id!==user.id)){
+  toast('That player is no longer in this room.');return;
+ }
+ activePrivateUserId=otherId;
+ const playerName=privateMemberName(otherId);
+ $('privateMessagesTitle').textContent=playerName;
+ $('privateMessagesSubtitle').textContent='Private chat with '+playerName+'.';
+ $('privateConversationList').classList.add('hidden');
+ $('privateConversationFeed').classList.remove('hidden');
+ $('privateCompose').classList.remove('hidden');
+ $('privateBack').classList.remove('hidden');
+ $('privateMessagesModal').classList.remove('hidden');
+ $('privateStatus').textContent='';
+ playUiSound('open');
+ try{
+  await loadPrivateConversation();
+  $('privateInput').focus();
+ }catch(e){
+  $('privateStatus').textContent='Could not open conversation: '+(e?.message||String(e));
+  toast('Could not open private chat. Check the message table and room access policies.');
+ }
+}
+async function loadPrivateConversation(){if(!activePrivateUserId||!roomId)return;const feed=$('privateConversationFeed');try{const {data:messages,error}=await db.from('pg_private_messages').select('id,sender_id,recipient_id,message,created_at,read_at').eq('room_id',roomId).or('and(sender_id.eq.'+user.id+',recipient_id.eq.'+activePrivateUserId+'),and(sender_id.eq.'+activePrivateUserId+',recipient_id.eq.'+user.id+')').order('created_at',{ascending:true}).limit(200);if(error)throw error;const unread=(messages||[]).filter(m=>m.recipient_id===user.id&&!m.read_at).map(m=>m.id);if(unread.length){const {error:readError}=await db.from('pg_private_messages').update({read_at:new Date().toISOString()}).in('id',unread).eq('recipient_id',user.id);if(readError)throw readError;}feed.innerHTML='';if(!messages?.length){feed.innerHTML='<p class="private-empty">No messages yet. Say hello!</p>';}else{(messages||[]).forEach(row=>{const mine=row.sender_id===user.id;const line=document.createElement('div');line.className='chat-line'+(mine?' mine':'');const member=members.find(m=>m.user_id===row.sender_id);const senderProfile=member?.pg_profiles||{};const img=document.createElement('img');img.className='avatar';img.src=avatar(senderProfile.avatar_url);img.alt=(senderProfile.username||(mine?'You':privateMemberName(activePrivateUserId)))+' avatar';const bubble=document.createElement('div');bubble.className='chat-bubble';const sender=document.createElement('b');sender.textContent=mine?'You':(senderProfile.username||privateMemberName(activePrivateUserId));const body=document.createElement('p');body.textContent=row.message;bubble.append(sender,body);line.append(img,bubble);feed.append(line);});}feed.scrollTop=feed.scrollHeight;await refreshPrivateUnreadCounts();}catch(e){feed.innerHTML='';$('privateStatus').textContent='Could not load private messages. '+e.message;}}
+async function sendPrivateMessage(){if(!roomId||!activePrivateUserId)return;const message=$('privateInput').value.trim();if(!message)return;$('sendPrivateMessage').disabled=true;$('privateStatus').textContent='';try{const {error}=await db.from('pg_private_messages').insert({room_id:roomId,sender_id:user.id,recipient_id:activePrivateUserId,message});if(error)throw error;$('privateInput').value='';await loadPrivateConversation();}catch(e){$('privateStatus').textContent='Could not send message: '+e.message;}finally{$('sendPrivateMessage').disabled=false;}}
+async function leaveRoom(){if(!profile?.is_host||!roomId)return;if(!confirm('Close this room for everyone? All players will be returned to the lobby. The A-Rank Hall of Fame will remain unchanged.'))return;try{const {error}=await db.rpc('pg_leave_room',{p_room_id:roomId});if(error)throw error;await clearActiveRoom('Room closed. Everyone has been returned to the lobby.');}catch(e){toast(e.message)}}
+async function logout(){stopAccountDeletionWatch();await stopPlayerPresence();if(expiryTimer)clearInterval(expiryTimer);expiryTimer=null;if(countdownTimer)clearInterval(countdownTimer);countdownTimer=null;if(countdownTimer)clearInterval(countdownTimer);countdownTimer=null;if(channel)await db.removeChannel(channel);channel=null;localStorage.removeItem('pyramidRememberSession');await db.auth.signOut();user=null;profile=null;roomId=null;$('sessionTag').textContent='NOT SIGNED IN';$('rememberMe').checked=false;show('auth')}
+// Creative synthesized interface sound design. Master volume is set to 100%.
+let audioContext=null,masterVolume=null;
+function getAudio(){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return null;audioContext=audioContext||new Ctx();if(!masterVolume){masterVolume=audioContext.createGain();masterVolume.gain.value=1.0;masterVolume.connect(audioContext.destination)}if(audioContext.state==='suspended')audioContext.resume();return audioContext}
+function playUiSound(kind='click'){try{const ctx=getAudio();if(!ctx)return;const now=ctx.currentTime;const presets={click:[[520,0,.055,'sine',.22]],message:[[880,0,.07,'sine',.18],[1174,.07,.09,'sine',.16]],success:[[660,0,.12,'triangle',.38],[880,.09,.15,'triangle',.34]],error:[[260,0,.13,'sawtooth',.25],[180,.10,.16,'sawtooth',.22]],open:[[523,0,.12,'sine',.28],[784,.07,.14,'sine',.26],[1046,.14,.19,'triangle',.24]],approval:[[523,0,.22,'sine',.36],[659,.12,.24,'triangle',.34],[784,.24,.27,'triangle',.34],[1046,.38,.42,'sine',.38],[1318,.52,.55,'sine',.30]]};(presets[kind]||presets.click).forEach(([freq,offset,duration,wave,level])=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=wave;osc.frequency.setValueAtTime(freq,now+offset);if(kind==='approval')osc.frequency.exponentialRampToValueAtTime(freq*1.012,now+offset+duration);gain.gain.setValueAtTime(.0001,now+offset);gain.gain.exponentialRampToValueAtTime(level,now+offset+.018);gain.gain.exponentialRampToValueAtTime(.0001,now+offset+duration);osc.connect(gain);gain.connect(masterVolume);osc.start(now+offset);osc.stop(now+offset+duration+.02)})}catch(_){}}
+let lastTimerTickAt=-1,timerTickBusyUntil=0;function playTimerTick(){try{const ctx=getAudio();if(!ctx)return;const now=ctx.currentTime;if(now<timerTickBusyUntil||lastTimerTickAt>=0&&now-lastTimerTickAt<0.96)return;lastTimerTickAt=now;const duration=.075;timerTickBusyUntil=now+duration;const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(620,now);osc.frequency.exponentialRampToValueAtTime(480,now+duration);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.009,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain);gain.connect(masterVolume);osc.start(now);osc.stop(now+duration+.008);}catch(_){}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const kind=b.id==='signup'||b.id==='login'||b.id==='createRoom'||b.id==='joinRoom'||b.id==='approve'||b.dataset.approve?'success':b.id==='deleteAvatar'?'error':b.id==='saveAvatar'||b.id==='finishProfile'?'open':b.classList.contains('danger')?'error':'click';playUiSound(kind);});
+document.querySelectorAll('[data-open-terms]').forEach(b=>b.addEventListener('click',()=>{$('termsModal').classList.remove('hidden');playUiSound('open')}));
+$('confirmDeleteAccount').onclick=confirmGlobalAccountDeletion;$('cancelDeleteAccount').onclick=()=>{$('deleteAccountModal').classList.add('hidden');accountPendingDeletion=null;playUiSound('click')};$('deleteAccountModal').addEventListener('click',e=>{if(e.target===$('deleteAccountModal')){$('deleteAccountModal').classList.add('hidden');accountPendingDeletion=null;playUiSound('click')}});
+$('closeTerms').onclick=()=>$('termsModal').classList.add('hidden');$('acceptTermsFromModal').onclick=()=>{$('acceptTerms').checked=true;$('termsModal').classList.add('hidden');toast('Terms and Conditions acknowledged.');};
+$('goCreateAccount').onclick=()=>{$('noAccountsModal').classList.add('hidden');$('loginPanel').classList.add('hidden');$('signupPanel').classList.remove('hidden');};$('closeNoAccounts').onclick=()=>$('noAccountsModal').classList.add('hidden');
+$('successOkay').onclick=async()=>{$('successModal').classList.add('hidden');$('successModal').classList.remove('rejected-modal');if(successNext==='auth'&&(approvalNotificationShown||accountDeletionPopupShown)){stopAccountDeletionWatch();try{await db.auth.signOut();}catch(_){}user=null;profile=null;approvalNotificationShown=false;accountDeletionPopupShown=false;localStorage.removeItem('pyramidRememberSession');}show(successNext);if(successNext==='auth'){$('loginPanel').classList.remove('hidden');$('signupPanel').classList.add('hidden');$('liPass').focus();}};$('openHallOfFame').onclick=async()=>{$('hallOfFameModal').classList.remove('hidden');playUiSound('open');await loadHallOfFame();};$('closeHallOfFame').onclick=()=>$('hallOfFameModal').classList.add('hidden');$('hallOfFameModal').addEventListener('click',e=>{if(e.target===$('hallOfFameModal'))$('hallOfFameModal').classList.add('hidden')});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('hallOfFameModal').classList.add('hidden')});$('clearHallOfFame').onclick=clearHallOfFame;
+$('refreshResultHistory').onclick=loadResultHistory;$('refreshPending').onclick=loadPendingAccounts;$('refreshHostAccounts').onclick=loadHostAccounts;$('accountSearch').addEventListener('input',renderHostAccounts);$('successModal').addEventListener('click',e=>{if(e.target===$('successModal'))return;});$('suName').addEventListener('input',()=>{const v=$('suName').value.trim();if(v&&validName(v))msg('authMsg','');});$('signup').onclick=signup;$('login').onclick=login;$('finishProfile').onclick=finishProfile;$('showSignup').onclick=()=>{$('loginPanel').classList.add('hidden');$('signupPanel').classList.remove('hidden');msg('authMsg','')};$('showLogin').onclick=()=>{$('signupPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');msg('authMsg','')};$('saveAvatar').onclick=saveAvatar;$('deleteAvatar').onclick=deleteAvatar;$('changeAvatarButton').onclick=()=>{$('avatarChange').click()};previewAvatarInput('avatarChange','myAvatar');$('avatarChange').addEventListener('change',()=>{if($('avatarChange').files?.[0])saveAvatar();});previewAvatarInput('profileAvatar','profileAvatarPreview');$('createRoom').onclick=createRoom;$('joinRoom').onclick=joinRoom;$('logout').onclick=logout;$('backLobby').onclick=()=>{if(roomId)toast('You must remain in the active room until the host closes it.');};$('leaveRoom').onclick=leaveRoom;$('submitVotes').onclick=submitVotes;
+$('beginGame').onclick=()=>{$('beginVoteLimit').value=String(room?.vote_limit||2);$('timerMinutes').value='1';$('timerSeconds').value='30';updateTimerPreview();$('beginGameModal').classList.remove('hidden');playUiSound('open')};
+$('cancelBeginGame').onclick=()=>$('beginGameModal').classList.add('hidden');$('closeRoomWelcome').onclick=()=>$('roomWelcomeModal').classList.add('hidden');$('ackVotingClosed').onclick=()=>$('votingClosedModal').classList.add('hidden');$('toggleLeavePermission').onclick=async()=>{if(room?.host_id!==user.id)return;await hostCall('pg_host_set_leave_permission',{p_room_id:roomId,p_allow:!room.allow_player_leave});};$('toggleRoomLock').onclick=async()=>{if(room?.host_id!==user.id)return;const nextLocked=!room.room_locked;const {error}=await db.rpc('pg_host_set_room_lock',{p_room_id:roomId,p_locked:nextLocked});if(error){toast(error.message);return;}toast(nextLocked?'Room access locked. New players cannot join.':'Room access unlocked. Players can join again.');await refreshRoom();};$('playerLeaveRoom').onclick=async()=>{if(!room?.allow_player_leave){toast('The host has not allowed players to leave.');return}if(!confirm('Leave this room and return to the lobby?'))return;try{const {error}=await db.rpc('pg_player_leave_room',{p_room_id:roomId});if(error)throw error;await clearActiveRoom('You have left the room.');}catch(e){toast(e.message)}};
+$('openRoomChat').onclick=openRoomChat;$('openPrivateMessages').onclick=openPrivateMessages;$('closePrivateMessages').onclick=()=>$('privateMessagesModal').classList.add('hidden');$('privateBack').onclick=()=>{activePrivateUserId=null;$('privateConversationFeed').classList.add('hidden');$('privateCompose').classList.add('hidden');$('privateConversationList').classList.remove('hidden');$('privateBack').classList.add('hidden');$('privateMessagesTitle').textContent='Private Messages';$('privateMessagesSubtitle').textContent='Only you and the selected player can see your conversation.';loadPrivateConversationList();};$('sendPrivateMessage').onclick=sendPrivateMessage;$('privateInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendPrivateMessage();}});$('privateMessagesModal').addEventListener('click',e=>{if(e.target===$('privateMessagesModal'))$('privateMessagesModal').classList.add('hidden')});$('closeRoomChat').onclick=()=>$('roomChatModal').classList.add('hidden');$('sendChatMessage').onclick=sendRoomChatMessage;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendRoomChatMessage();}});$('roomChatModal').addEventListener('click',e=>{if(e.target===$('roomChatModal'))$('roomChatModal').classList.add('hidden')});
+$('closeResults').onclick=()=>{$('resultsModal').classList.add('hidden');playUiSound('click');};$('viewResultsButton').onclick=async()=>{if(!room?.results_revealed)return;await renderPyramid();$('resultsModal').classList.remove('hidden');playUiSound('open');animatePyramidReveal();};$('resultsModal').addEventListener('click',e=>{if(e.target===$('resultsModal'))$('resultsModal').classList.add('hidden')});
+function updateTimerPreview(){const m=Math.max(0,Number($('timerMinutes')?.value)||0),s=Math.max(0,Number($('timerSeconds')?.value)||0),total=m*60+s;if($('timerPreview'))$('timerPreview').textContent='Total time: '+String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');}
+$('timerMinutes').addEventListener('input',updateTimerPreview);$('timerSeconds').addEventListener('input',updateTimerPreview);
+$('confirmBeginGame').onclick=async()=>{
+ if(startCountdownInProgress)return;
+ const votes=Number($('beginVoteLimit').value),minutes=Number($('timerMinutes').value),secondsPart=Number($('timerSeconds').value),seconds=minutes*60+secondsPart;
+ if(!Number.isInteger(votes)||votes<1||votes>20){toast('Choose 1–20 votes per player.');return;}
+ if(!Number.isInteger(minutes)||minutes<0||minutes>60||!Number.isInteger(secondsPart)||secondsPart<0||secondsPart>59||seconds<1||seconds>3600){toast('Set a timer from 00:01 to 60:00.');return;}
+ startCountdownInProgress=true;$('confirmBeginGame').disabled=true;
+ try{
+  const limit=await db.rpc('pg_host_set_vote_limit',{p_room_id:roomId,p_vote_limit:votes});if(!limit)throw new Error('The server returned no response while saving the vote limit.');if(limit.error)throw limit.error;
+  await syncServerClock();
+  const startAt=new Date(Date.now()+serverClockOffsetMs+5000).toISOString();
+  const scheduled=await db.rpc('pg_host_schedule_voting_start',{p_room_id:roomId,p_start_at:startAt,p_seconds:seconds});
+  if(!scheduled)throw new Error('The server returned no response while scheduling the countdown.');
+  if(scheduled.error)throw scheduled.error;
+  $('beginGameModal').classList.add('hidden');sharedStartLastSecond=null;sharedStartHandledFor=null;
+  await refreshRoom();updateSharedStartCountdown();
+ }catch(e){$('startCountdownModal').classList.add('hidden');toast('Could not schedule voting: '+e.message);}
+ finally{startCountdownInProgress=false;$('confirmBeginGame').disabled=false;}
+};
+$('closeVoting').onclick=()=>hostCall('pg_host_set_voting_seconds',{p_room_id:roomId,p_open:false,p_seconds:0});
+$('reveal').onclick=async()=>{
+ if(room?.host_id!==user?.id){toast('Only the host can show results.');return;}
+ if(room?.voting_open){toast('Close voting before showing results.');return;}
+ if(!room?.results_revealed&&!room?.voting_closes_at){toast('Begin the game first. Results are available after the voting session has started and closed.');return;}
+ const button=$('reveal');button.disabled=true;const oldLabel=button.textContent;button.textContent='LOADING RESULTS...';
+ try{
+  if(!room?.results_revealed){
+   const {error:revealError}=await db.rpc('pg_host_reveal',{p_room_id:roomId});
+   if(revealError)throw revealError;
+  }
+  const {data:updatedRoom,error:roomError}=await db.from('pg_rooms').select('*').eq('id',roomId).single();
+  if(roomError)throw roomError;
+  if(!updatedRoom.results_revealed)throw new Error('Supabase did not mark this room as results revealed. Check the pg_host_reveal SQL function.');
+  room=updatedRoom;
+  const {data:activeMembers,error:membersError}=await db.from('pg_room_members').select('user_id,role,status,joined_at,pg_profiles(id,username,avatar_url,is_host)').eq('room_id',roomId).eq('status','active');
+  if(membersError)throw membersError;
+  members=activeMembers||[];
+  renderRoom([]);
+  const snapshot=await renderPyramid();
+  if(profile?.is_host&&snapshot?.players?.length){
+   const saved=await db.from('pg_room_result_history').insert({room_id:roomId,room_name:room.name||'Pyramid Room',room_code:room.code||null,result_data:snapshot,created_by:user.id});
+   if(saved.error)toast('Results shown, but history could not be saved: '+saved.error.message);
+  }
+  $('resultsModal').classList.remove('hidden');
+  
+  playUiSound('open');
+  animatePyramidReveal();
+ }catch(e){toast('Could not show results: '+(e.message||String(e)));}
+ finally{button.textContent=room?.results_revealed?'VIEW RESULTS':oldLabel;button.disabled=!!room?.voting_open;}
+};
+$('resetRound').onclick=()=>{if(confirm('Delete the displayed results and all submitted votes? The host can then begin a new game. This will NOT erase the A-Rank Hall of Fame.')){$('resultsModal').classList.add('hidden');$('pyramid').innerHTML='';hostCall('pg_host_reset_round',{p_room_id:roomId});}};
+if(SUPABASE_CONFIGURED){db.auth.getSession().then(async({data,error})=>{if(error){show('auth');msg('authMsg','Could not check your saved session. Please log in again.');return;}if(data.session){try{await loadProfile();if(!profile.is_host&&profile.approval_status!=='approved'){$('liName').value=profile.username||'';$('loginPanel').classList.remove('hidden');$('signupPanel').classList.add('hidden');$('pendingStatusText').textContent='Your account is registered. The host has not approved it yet. This waiting screen will remain here whenever you refresh or reopen this link.';show('pendingApproval');startApprovalWatch();return;}if(localStorage.getItem('pyramidRememberSession')==='yes'){if(profile.approval_status==='approved'&&!profile.is_host)startAccountDeletionWatch();const restored=await restoreActiveRoom();if(!restored){show('lobby');if(profile.is_host){loadPendingAccounts();loadHostAccounts();loadHallOfFame();loadResultHistory();}}}else{await db.auth.signOut();user=null;profile=null;show('auth');}}catch(e){await db.auth.signOut();localStorage.removeItem('pyramidRememberSession');user=null;profile=null;show('auth');msg('authMsg','Your saved session could not be restored. Please log in again.');}}else{show('auth');}}).catch(()=>{show('auth');msg('authMsg','Could not restore your session. Please log in again.');});}else{show('auth');}
+})();
+</script>
+<style id="pyramid-many-player-fit">
+/* Keep every rank readable as the number of players grows. */
+#resultsModal .pyramid-modal{box-sizing:border-box;width:min(900px,calc(100vw - 20px));max-width:900px}
+#resultsModal .pyramid-modal .pyramid{width:100%;min-width:0}
+#resultsModal .pyramid-modal .tier{min-width:0}
+#resultsModal .pyramid-modal .tierbox{box-sizing:border-box;width:100%;min-width:0;max-width:none}
+#resultsModal .pyramid-modal .tier-players{display:grid;width:100%;min-width:0;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:clamp(4px,1vw,8px);justify-items:stretch}
+#resultsModal .pyramid-modal .tier-player{box-sizing:border-box;width:100%;min-width:0;max-width:none;padding:6px 4px;gap:4px;overflow:hidden}
+#resultsModal .pyramid-modal .tier-player strong,#resultsModal .pyramid-modal .tier-player b{display:block;width:100%;max-width:100%;font-size:clamp(9px,1.1vw,11px);line-height:1.2;overflow-wrap:anywhere;word-break:break-word;text-align:center}
+#resultsModal .pyramid-modal .tier-player small{font-size:clamp(8px,1vw,10px);line-height:1.15}
+#resultsModal .pyramid-modal .tier-player .avatar{width:clamp(28px,3.5vw,42px);height:clamp(28px,3.5vw,42px);min-width:clamp(28px,3.5vw,42px);max-width:clamp(28px,3.5vw,42px);flex:0 0 clamp(28px,3.5vw,42px)}
+@media(max-width:560px){
+ #resultsModal .pyramid-modal{width:calc(100vw - 12px);padding:14px 7px}
+ #resultsModal .pyramid-modal .tier-players{grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:4px}
+ #resultsModal .pyramid-modal .tier-player{padding:5px 2px;gap:3px;border-radius:8px}
+ #resultsModal .pyramid-modal .tier-player strong,#resultsModal .pyramid-modal .tier-player b{font-size:8px;line-height:1.15}
+ #resultsModal .pyramid-modal .tier-player small{font-size:8px}
+ #resultsModal .pyramid-modal .tier-player .avatar{width:28px;height:28px;min-width:28px;max-width:28px;flex:0 0 28px}
+}
+</style>
+
+<style id="pyramid-rank-centering-and-clock-label-fix">
+/* Center every rank heading and its contents in live and saved pyramid results. */
+#resultsModal .pyramid-modal .pyramid{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;margin-left:auto;margin-right:auto;text-align:center}
+#resultsModal .pyramid-modal .tier{display:flex;justify-content:center;align-items:stretch;margin-left:auto;margin-right:auto;text-align:center}
+#resultsModal .pyramid-modal .tierbox{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;margin-left:auto;margin-right:auto}
+#resultsModal .pyramid-modal .tierbox>b{display:flex;align-items:center;justify-content:center;text-align:center;margin-left:auto;margin-right:auto;align-self:center}
+#resultsModal .pyramid-modal .tier-players{display:grid;justify-content:center;justify-items:stretch;align-items:stretch;text-align:center}
+#resultsModal .pyramid-modal .tier-player{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;margin-left:auto;margin-right:auto}
+#resultsModal .pyramid-modal .tier-player strong,#resultsModal .pyramid-modal .tier-player b,#resultsModal .pyramid-modal .tier-player small{text-align:center;margin-left:auto;margin-right:auto}
+</style>
+
+<style id="dramatic-pyramid-result-reveal">
+/* Staggered rank reveal: F, D, C, B, then the featured A tier. */
+#resultsModal .tier.rank-stage-pending{opacity:0;transform:translateY(20px) scale(.965);filter:blur(3px);pointer-events:none}
+#resultsModal .tier.rank-stage-revealed{opacity:1;transform:translateY(0) scale(1);filter:none;animation:pyramidTierReveal .68s cubic-bezier(.18,.82,.22,1) both}
+#resultsModal .tier.rank-stage-revealed[data-rank="A"] .tierbox{animation:pyramidRankAReveal 1.05s ease-out both;box-shadow:0 0 0 1px #f6d98c88,inset 0 0 28px #f5cf6b24,0 0 32px #e8bd6955}
+#resultsModal .tier.rank-stage-revealed[data-rank="A"] .tierbox>b{text-shadow:0 0 16px #ffe3a4aa}
+@keyframes pyramidTierReveal{0%{opacity:0;transform:translateY(20px) scale(.965);filter:blur(3px)}65%{opacity:1;transform:translateY(-3px) scale(1.012);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes pyramidRankAReveal{0%{box-shadow:0 0 0 0 #f6d98c00, inset 0 0 0 #f5cf6b00,0 0 0 #e8bd6900}45%{box-shadow:0 0 0 2px #f6d98caa,inset 0 0 38px #f5cf6b35,0 0 46px #e8bd6977}100%{box-shadow:0 0 0 1px #f6d98c88,inset 0 0 28px #f5cf6b24,0 0 32px #e8bd6955}}
+@media(prefers-reduced-motion:reduce){#resultsModal .tier.rank-stage-revealed,#resultsModal .tier.rank-stage-revealed[data-rank="A"] .tierbox{animation:none!important}#resultsModal .tier.rank-stage-pending{filter:none;transform:none;opacity:1}}
+</style>
+
+<style id="private-chat-exact-group-chat-dimensions">
+/* Force both chat windows to use identical outer dimensions on desktop and mobile. */
+#roomChatModal .chat-modal,
+#privateMessagesModal .private-modal {
+  box-sizing: border-box !important;
+  width: min(720px, calc(100vw - 24px)) !important;
+  max-width: min(720px, calc(100vw - 24px)) !important;
+  height: min(920px, calc(100dvh - 24px)) !important;
+  min-height: 480px !important;
+  max-height: calc(100dvh - 24px) !important;
+}
+@media (max-width: 600px) {
+  #roomChatModal .chat-modal,
+  #privateMessagesModal .private-modal {
+    width: calc(100vw - 12px) !important;
+    max-width: calc(100vw - 12px) !important;
+    height: calc(100dvh - 12px) !important;
+    min-height: 360px !important;
+    max-height: calc(100dvh - 12px) !important;
+  }
+}
+
+</style>
+</body></html>
